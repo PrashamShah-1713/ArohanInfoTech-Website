@@ -20,7 +20,7 @@ const App = () => {
       <Route path='/company' element={<Companydetails />} />
       <Route path='/services' element={<ServicesProvided />} />
       <Route path='/technologies' element={<Technologies />} />
-      <Route path='/portfolio' element={<Portfolio />} />
+      <Route path='/portfolio' element={<Portfolio />} /> 
       <Route path='/internships' element={<Internships />} />
       <Route path='/admin' element={<ProtectedRoute requiredRole='admin'><Admin /></ProtectedRoute>} />
       <Route path='/login' element={<Login />} /> 
