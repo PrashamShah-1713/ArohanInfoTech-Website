@@ -1,9 +1,11 @@
 const crypto = require('crypto');
 const User = require('../Models/Users');
+const PendingSignup = require('../Models/PendingSignup');
 const Interns = require('../Models/Inters-students');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
-const { sendPasswordResetOtpEmail } = require('../utils/emailService');
+const { sendPasswordResetOtpEmail, sendSignupOtpEmail } = require('../utils/emailService');
+const { verifyTurnstileToken } = require('../utils/turnstile');
 const secretKey = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : 'development-only-secret');
 
 if (!secretKey) {
@@ -45,19 +47,41 @@ function getuser(token) {
 }
 
 function generateOtp() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(crypto.randomInt(100000, 1000000));
 }
 
-async function createUser(req, res) {
+function hashOtp(otp) {
+  return crypto.createHmac('sha256', secretKey).update(otp).digest('hex');
+}
+
+function constantTimeHashMatch(expectedHash, providedOtp) {
+  const expected = Buffer.from(expectedHash, 'hex');
+  const provided = Buffer.from(hashOtp(providedOtp), 'hex');
+  return expected.length === provided.length && crypto.timingSafeEqual(expected, provided);
+}
+
+async function requestSignupOtp(req, res) {
   try {
-    const { username, useremail, usermobile, userpassword, userconfirmPassword } = req.body;
+    const { username, useremail, usermobile, userpassword, userconfirmPassword, captchaToken } = req.body;
 
     if (!username || !useremail || !usermobile || !userpassword || !userconfirmPassword) {
       return res.status(400).json({ success: false, message: 'All fields are required' });
     }
 
-    if (!/^\S+@\S+\.\S+$/.test(useremail)) {
+    const normalizedUsername = String(username).trim();
+    const normalizedEmail = String(useremail).trim().toLowerCase();
+    const mobile = String(usermobile).trim();
+
+    if (normalizedUsername.length < 2 || normalizedUsername.length > 80) {
+      return res.status(400).json({ success: false, message: 'Name must be between 2 and 80 characters' });
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
       return res.status(400).json({ success: false, message: 'A valid email address is required' });
+    }
+
+    if (!/^\+?\d{7,15}$/.test(mobile)) {
+      return res.status(400).json({ success: false, message: 'Enter a valid mobile number' });
     }
 
     if (String(userpassword).length < 8) {
@@ -68,27 +92,105 @@ async function createUser(req, res) {
       return res.status(400).json({ success: false, message: 'Passwords do not match' });
     }
 
-    const existingUser = await User.findOne({ $or: [{ username }, { useremail }] });
+    await verifyTurnstileToken(captchaToken, req.ip);
+
+    const existingUser = await User.findOne({
+      $or: [{ username: normalizedUsername }, { useremail: normalizedEmail }],
+    });
     if (existingUser) {
-      return res.status(400).json({ success: false, message: 'Email or username already registered' });
+      return res.status(409).json({ success: false, message: 'Email or name is already registered' });
     }
 
-    const hashedPassword = await bcrypt.hash(userpassword, 10);
+    let existingPendingSignup = await PendingSignup.findOne({
+      $or: [{ username: normalizedUsername }, { useremail: normalizedEmail }],
+    });
+    if (existingPendingSignup && existingPendingSignup.expiresAt <= new Date()) {
+      await PendingSignup.deleteOne({ _id: existingPendingSignup._id });
+      existingPendingSignup = null;
+    }
+    if (
+      existingPendingSignup &&
+      (existingPendingSignup.username !== normalizedUsername || existingPendingSignup.useremail !== normalizedEmail)
+    ) {
+      return res.status(409).json({ success: false, message: 'Email or name is already being used for registration' });
+    }
+
+    const otp = generateOtp();
+    const pendingSignup = existingPendingSignup || new PendingSignup();
+    pendingSignup.username = normalizedUsername;
+    pendingSignup.useremail = normalizedEmail;
+    pendingSignup.usermobile = Number(mobile);
+    pendingSignup.userpassword = await bcrypt.hash(userpassword, 10);
+    pendingSignup.otpHash = hashOtp(otp);
+    pendingSignup.otpAttempts = 0;
+    pendingSignup.expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    await pendingSignup.save();
+
+    try {
+      await sendSignupOtpEmail({ to: normalizedEmail, username: normalizedUsername, otp });
+    } catch (emailError) {
+      await PendingSignup.deleteOne({ _id: pendingSignup._id });
+      console.error('[SIGNUP OTP] Email sending failed:', emailError.message);
+      return res.status(503).json({ success: false, message: 'Unable to send the verification email. Please try again later.' });
+    }
+
+    return res.json({ success: true, message: 'Verification code sent to your email address' });
+  } catch (err) {
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
+    }
+    console.error('Signup OTP request failed:', err);
+    const message = err.code === 11000 ? 'Email or name is already registered' : 'Unable to start account registration';
+    return res.status(err.code === 11000 ? 409 : 500).json({ success: false, message });
+  }
+}
+
+async function verifySignupOtp(req, res) {
+  try {
+    const normalizedEmail = String(req.body.useremail || '').trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+
+    if (!normalizedEmail || !/^\d{6}$/.test(otp)) {
+      return res.status(400).json({ success: false, message: 'Enter the email address and the 6-digit code' });
+    }
+
+    const pendingSignup = await PendingSignup.findOne({
+      useremail: normalizedEmail,
+      expiresAt: { $gt: new Date() },
+    });
+    if (!pendingSignup) {
+      return res.status(400).json({ success: false, message: 'Registration code has expired. Request a new one.' });
+    }
+
+    if (pendingSignup.otpAttempts >= 5) {
+      await PendingSignup.deleteOne({ _id: pendingSignup._id });
+      return res.status(429).json({ success: false, message: 'Too many incorrect codes. Start registration again.' });
+    }
+
+    if (!constantTimeHashMatch(pendingSignup.otpHash, otp)) {
+      pendingSignup.otpAttempts += 1;
+      if (pendingSignup.otpAttempts >= 5) {
+        await PendingSignup.deleteOne({ _id: pendingSignup._id });
+        return res.status(429).json({ success: false, message: 'Too many incorrect codes. Start registration again.' });
+      }
+      await pendingSignup.save();
+      return res.status(400).json({ success: false, message: 'That code is incorrect. Please try again.' });
+    }
 
     const user = await User.create({
-      username,
-      useremail,
-      usermobile,
-      userpassword: hashedPassword,
+      username: pendingSignup.username,
+      useremail: pendingSignup.useremail,
+      usermobile: pendingSignup.usermobile,
+      userpassword: pendingSignup.userpassword,
       userrole: 'user',
     });
+    await PendingSignup.deleteOne({ _id: pendingSignup._id });
 
     const token = setuser(user);
     res.cookie('uid', token, cookieOptions);
-
     return res.status(201).json({
       success: true,
-      message: 'User created successfully and logged in',
+      message: 'Email verified and account created',
       token,
       user: {
         _id: user._id,
@@ -98,10 +200,10 @@ async function createUser(req, res) {
         role: user.userrole,
       },
     });
-  } catch (err) {
-    console.error('Create user failed:', err);
-    const message = err.code === 11000 ? 'Email already registered' : 'Unable to create account';
-    return res.status(err.statusCode || 400).json({ success: false, message });
+  } catch (error) {
+    console.error('Signup OTP verification failed:', error);
+    const message = error.code === 11000 ? 'Email or name is already registered' : 'Unable to verify the code';
+    return res.status(error.code === 11000 ? 409 : 500).json({ success: false, message });
   }
 }
 
@@ -327,7 +429,8 @@ function logout(req, res) {
 }
 
 module.exports = {
-  createUser,
+  requestSignupOtp,
+  verifySignupOtp,
   login,
   setuser,
   getuser,

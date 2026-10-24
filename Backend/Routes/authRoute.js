@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../Middlewares/middleware');
 const { authLimiter, otpLimiter } = require('../Middlewares/security');
-const { createUser, login, getCurrentUser, updateCurrentUser, logout, sendOtp, verifyOtp, forgotPassword } = require('../controllers/authcontroller');
+const { requestSignupOtp, verifySignupOtp, login, getCurrentUser, updateCurrentUser, logout, sendOtp, verifyOtp, forgotPassword } = require('../controllers/authcontroller');
 
-router.post('/', authLimiter, createUser);
+router.post('/signup/request-otp', otpLimiter, requestSignupOtp);
+router.post('/signup/verify-otp', otpLimiter, verifySignupOtp);
 router.post('/login', authLimiter, login);
 router.post('/send-otp', otpLimiter, sendOtp);
 router.post('/verify-otp', otpLimiter, verifyOtp);

@@ -1,182 +1,443 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+.createAccountPage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  padding: 48px 20px;
+  background:
+    radial-gradient(ellipse at 12% 15%, rgba(147, 197, 253, 0.32), transparent 34%),
+    radial-gradient(ellipse at 88% 86%, rgba(191, 219, 254, 0.48), transparent 36%),
+    linear-gradient(145deg, #f4f8ff, #edf4ff 52%, #f8fbff);
+  font-family: "Poppins", sans-serif;
 }
 
-.createAccountPage {
-    min-height: 100vh;
-    width: 100%;
-    background: linear-gradient(135deg, #EAF4FF 0%, #DCEEFF 50%, #F8FBFF 100%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
-    font-family: "Poppins", sans-serif;
+.backgroundGlow {
+  position: absolute;
+  z-index: -1;
+  top: -210px;
+  right: -120px;
+  width: 440px;
+  height: 440px;
+  border: 1px solid rgba(37, 99, 235, 0.09);
+  border-radius: 50%;
+  box-shadow: 0 0 0 42px rgba(37, 99, 235, 0.025), 0 0 0 84px rgba(37, 99, 235, 0.02);
 }
 
 .createAccountContainer {
-    width: 100%;
-    max-width: 480px;
-    background: #ffffff;
-    padding: 40px;
-    border-radius: 20px;
-    box-shadow: 0 18px 45px rgba(15, 47, 118, 0.15);
-    animation: fadeIn 0.5s ease;
+  width: min(100%, 560px);
+  padding: 42px 48px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 28px 80px rgba(15, 47, 118, 0.14), 0 5px 18px rgba(15, 47, 118, 0.05);
+  backdrop-filter: blur(18px);
+  animation: riseIn 420ms ease both;
+}
+
+.brandLogo {
+  display: block;
+  width: 94px;
+  height: 94px;
+  margin: 0 auto 15px;
+  border: 1px solid rgba(219, 234, 254, 0.8);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(15, 47, 118, 0.09);
+  object-fit: contain;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
 }
 
 .createAccountContainer h1 {
-    color: #0F2F76;
-    text-align: center;
-    font-size: 2rem;
-    margin-bottom: 8px;
+  margin: 10px 0 7px;
+  color: #12264a;
+  text-align: center;
+  font-size: clamp(1.65rem, 4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
 }
 
-.createAccountContainer p {
-    text-align: center;
-    color: #64748B;
-    margin-bottom: 30px;
-    font-size: 0.95rem;
+.intro {
+  margin: 0 auto;
+  color: #68778f;
+  text-align: center;
+  font-size: 0.91rem;
+  line-height: 1.65;
+}
+
+.intro strong {
+  color: #263d63;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  margin: 29px 0 23px;
+}
+
+.progressStep {
+  display: flex;
+  min-width: 130px;
+  align-items: center;
+  gap: 9px;
+  color: #97a4b8;
+}
+
+.progressStep > span {
+  display: grid;
+  flex: 0 0 29px;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 1px solid #d6deea;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.progressActive {
+  color: #1e3a69;
+}
+
+.progressActive > span {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.progressStep strong,
+.progressStep small {
+  display: block;
+}
+
+.progressStep strong {
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.progressStep small {
+  margin-top: 1px;
+  color: #8996aa;
+  font-size: 9px;
+}
+
+.progressLine {
+  height: 1px;
+  flex: 1;
+  margin: 0 10px;
+  background: #e1e7f0;
+}
+
+.progressLineActive {
+  background: #75a3f9;
 }
 
 .form {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
-.form label {
-    color: #1E293B;
-    font-weight: 600;
-    margin-bottom: 8px;
-    margin-top: 14px;
+.passwordRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
 }
 
-.form input {
-    width: 100%;
-    height: 52px;
-    border: 1.5px solid #CBD5E1;
-    border-radius: 12px;
-    padding: 0 16px;
-    font-size: 15px;
-    outline: none;
-    transition: all 0.3s ease;
-    background: #ffffff;
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
 }
 
-.form input:focus {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+.field label {
+  color: #283953;
+  font-size: 12px;
+  font-weight: 650;
 }
 
-.form input::placeholder {
-    color: #94A3B8;
+.field input {
+  width: 100%;
+  height: 47px;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  outline: none;
+  padding: 0 13px;
+  background: #fbfcfe;
+  color: #162b4d;
+  font-size: 13px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
-.form button {
-    margin-top: 30px;
-    height: 54px;
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(90deg, #0F2F76, #2563EB);
-    color: white;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.3s;
+.field input::placeholder {
+  color: #a2adbd;
 }
 
-.form button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+.field input:hover {
+  border-color: #bac9df;
 }
 
-.form button:active {
-    transform: scale(0.98);
+.field input:focus {
+  border-color: #4380ed;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.13);
 }
 
-
-
-.loginLink {
-    color: #0F2F76;
-    font-weight: 600;
-    cursor: pointer;
-    margin-left: 5px;
-    transition: 0.3s;
+.field input:focus-visible,
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.textButton:focus-visible,
+.backButton:focus-visible,
+.loginPrompt button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+  outline-offset: 2px;
 }
 
-.loginLink:hover {
-    color: #2563EB;
-    text-decoration: underline;
+.captcha {
+  display: flex;
+  min-height: 65px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #e7ebf2;
+  border-radius: 10px;
+  background: #fbfcfe;
 }
 
-/* Tablet */
-
-@media (max-width: 768px) {
-
-    .createAccountContainer {
-        max-width: 520px;
-        padding: 35px;
-    }
-
+.primaryButton {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(105deg, #13377f, #2563eb);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
 }
 
-/* Mobile */
-
-@media (max-width: 480px) {
-
-    .createAccountPage {
-        padding: 20px;
-    }
-
-    .createAccountContainer {
-        padding: 28px 22px;
-        border-radius: 18px;
-    }
-
-    .createAccountContainer h1 {
-        font-size: 1.7rem;
-    }
-
-    .createAccountContainer p {
-        font-size: 14px;
-    }
-
-    .form input {
-        height: 48px;
-        font-size: 14px;
-    }
-
-    .form button {
-        height: 48px;
-        font-size: 15px;
-    }
-
+.primaryButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 11px 23px rgba(37, 99, 235, 0.27);
 }
 
-/* Small Mobile */
-
-@media (max-width: 360px) {
-
-    .createAccountContainer {
-        padding: 22px 18px;
-    }
-
-    .createAccountContainer h1 {
-        font-size: 1.5rem;
-    }
-
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
-@keyframes fadeIn {
+.verificationPanel {
+  text-align: center;
+}
 
-    from {
-        opacity: 0;
-        transform: translateY(25px);
-    }
+.emailIcon {
+  display: grid;
+  width: 53px;
+  height: 53px;
+  margin: 0 auto 19px;
+  place-items: center;
+  border-radius: 17px;
+  background: #eff6ff;
+  color: #2563eb;
+}
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.verificationPanel .form {
+  text-align: left;
+}
 
+.otpInput {
+  letter-spacing: 0.45em;
+  text-align: center;
+  font-size: 19px !important;
+  font-weight: 700;
+}
+
+.expiryNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -2px 0 0;
+  color: #728198;
+  font-size: 11px;
+}
+
+.expiryNote svg {
+  color: #5376ac;
+}
+
+.resendSection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 7px;
+  margin-top: 20px;
+  color: #697991;
+  font-size: 12px;
+}
+
+.textButton,
+.loginPrompt button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #1d56be;
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: 650;
+}
+
+.textButton:hover,
+.loginPrompt button:hover {
+  color: #12387f;
+  text-decoration: underline;
+}
+
+.resendChallenge {
+  display: grid;
+  width: 100%;
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.secondaryButton {
+  min-height: 42px;
+  border: 1px solid #cbdaf1;
+  border-radius: 9px;
+  background: #f4f8ff;
+  color: #1e4e9e;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: #e9f1ff;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 19px;
+  border: 0;
+  padding: 3px;
+  background: transparent;
+  color: #718096;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.backButton:hover {
+  color: #1d4ed8;
+}
+
+.footerNote {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 23px;
+  border-top: 1px solid #edf0f5;
+  padding-top: 17px;
+  color: #7a879b;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.footerNote svg {
+  flex: 0 0 auto;
+  color: #7290bd;
+}
+
+.loginPrompt {
+  margin: 15px 0 0;
+  color: #738096;
+  text-align: center;
+  font-size: 12px;
+}
+
+.loginPrompt button {
+  margin-left: 3px;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .createAccountPage {
+    padding: 24px 14px;
+  }
+
+  .createAccountContainer {
+    padding: 32px 24px 25px;
+    border-radius: 21px;
+  }
+}
+
+@media (max-width: 420px) {
+  .createAccountPage {
+    padding: 16px 11px;
+  }
+
+  .createAccountContainer {
+    padding: 28px 17px 22px;
+  }
+
+  .passwordRow {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .progressStep {
+    min-width: 115px;
+    gap: 7px;
+  }
+
+  .progressLine {
+    margin: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .createAccountContainer {
+    animation: none;
+  }
+
+  .primaryButton,
+  .field input {
+    transition: none;
+  }
 }

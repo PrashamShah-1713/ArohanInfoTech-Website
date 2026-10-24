@@ -16,6 +16,8 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       - key: FRONTEND_URL
         value: https://www.arohaninfotech.com
       - key: CORS_ORIGINS
@@ -29,3 +31,5 @@ services:
     envVars:
       - key: VITE_API_URL
         value: https://arohaninfotech-backend.onrender.com
+      - key: VITE_TURNSTILE_SITE_KEY
+        sync: false

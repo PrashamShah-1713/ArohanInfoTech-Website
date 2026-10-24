@@ -92,6 +92,38 @@ async function sendPasswordResetOtpEmail({ to, username, otp }) {
   }
 }
 
+async function sendSignupOtpEmail({ to, username, otp }) {
+  if (!emailConfigValid || !transporter) {
+    throw new Error('Email service is not configured');
+  }
+
+  if (!to) {
+    throw new Error('Recipient email address is required');
+  }
+
+  const safeUsername = String(username || 'there').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]);
+
+  await transporter.sendMail({
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+    to,
+    subject: 'Arohan InfoTech: Verify your email address',
+    html: `
+      <div style="font-family: Arial, sans-serif; color: #0f172a; line-height: 1.7;">
+        <h2 style="color: #0f2f76;">Hello ${safeUsername},</h2>
+        <p>Use this one-time code to finish creating your Arohan InfoTech account:</p>
+        <p style="font-size: 28px; font-weight: 700; letter-spacing: 6px;">${otp}</p>
+        <p>This code expires in 10 minutes. If you did not request an account, you can ignore this email.</p>
+      </div>
+    `,
+  });
+}
+
 async function sendInternshipEnrollmentEmail({ to, username, internshipTitle, internshipDuration, startDate, userDetails }) {
   const status = getEmailStatus();
   console.log('[EMAIL] sendInternshipEnrollmentEmail called', { to, status });
@@ -141,6 +173,7 @@ async function sendInternshipEnrollmentEmail({ to, username, internshipTitle, in
 
 module.exports = {
   sendPasswordResetOtpEmail,
+  sendSignupOtpEmail,
   sendInternshipEnrollmentEmail,
   getEmailStatus,
 };
