@@ -1,5 +1,5 @@
-import React from 'react'
-import { ArrowRight, BadgeCheck, Cpu, Globe2, Headphones, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Cpu, Globe2, Headphones, ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import Navbar from '../Components/Navbar'
 import Footer from '../Components/Footer'
 import SEOTags from '../Components/SEOTags.jsx'
@@ -31,21 +31,36 @@ const services = [
 const Home = () => {
   return (
     <div className={styles.page}>
-      <SEOTags
-        title="Arohan InfoTech | Software Development, Web Design & Digital Transformation"
-        description="Arohan InfoTech builds modern websites, custom applications, and digital transformation solutions for startups and growing businesses."
-        keywords="software development, web development, digital transformation, UI UX design, custom applications"
-        image="/Arohan Logo.png"
-      />
+      <SEOTags page="home" />
       <Navbar />
 
       <main>
         <section className={styles.heroSection}>
-          
+          <div className={styles.heroContent}>
+            <span className={styles.eyebrow}>Web and software solutions for businesses</span>
+            <h1>Website development and custom software for businesses across India</h1>
+            <p>
+              Arohan InfoTech designs and develops responsive websites, web applications, and custom software.
+              From a new business website to ongoing maintenance, talk with our team about your project.
+            </p>
+            <div className={styles.actions}>
+              <Link className={styles.primaryButton} to="/services">
+                Explore our services <ArrowRight size={18} />
+              </Link>
+              <a className={styles.secondaryButton} href="mailto:arohaninfotech1719@gmail.com">
+                Discuss your project
+              </a>
+            </div>
+          </div>
 
           <div className={styles.heroVisual}>
             <div className={styles.heroImageCard}>
-              <img src="/Arohan Infotech Home page img.png" alt="Arohan Infotech team working on digital solutions" />
+              <img
+                src="/Arohan Infotech Home page img.png"
+                alt="Arohan InfoTech team working on digital solutions"
+                fetchPriority="high"
+                decoding="async"
+              />
             </div>
           </div>
         </section>
@@ -84,7 +99,11 @@ const Home = () => {
             </ul>
           </div>
 
-         
+          <div className={styles.highlightCard}>
+            <h3>Have a project in mind?</h3>
+            <p>Share what you want to build and get in touch with Arohan InfoTech.</p>
+            <a href="mailto:arohaninfotech1719@gmail.com">Email our team <ArrowRight size={16} /></a>
+          </div>
         </section>
       </main>
 

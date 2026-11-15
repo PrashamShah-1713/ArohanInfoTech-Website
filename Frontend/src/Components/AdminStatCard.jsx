@@ -1,4 +1,3 @@
-import React from 'react';
 import styles from '../Styles/admin.module.css';
 
 const AdminStatCard = ({ label, value, trend, tone = 'blue', icon }) => {

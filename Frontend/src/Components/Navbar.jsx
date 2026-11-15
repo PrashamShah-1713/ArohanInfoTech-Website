@@ -1,9 +1,9 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import styles from "../Styles/navbar.module.css";
 import Notification from "../Components/Notification.jsx";
 import ConfirmModal from "../Components/ConfirmModal.jsx";
-import { AuthContext } from "../contexts/AuthContext.jsx";
+import { AuthContext } from "../contexts/AuthContextValue.js";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -12,7 +12,7 @@ const Navbar = () => {
   const [profileForm, setProfileForm] = useState({ username: '', useremail: '' });
   const [notification, setNotification] = useState({ message: '', type: 'success' });
   const [confirmDelete, setConfirmDelete] = useState({ open: false, type: null, id: null });
-  const { user, logout, deleteAccount, updateProfile } = useContext(AuthContext);
+  const { user, logout, deleteAccount, updateProfile, loadingAuth } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const toggleMenu = () => {
@@ -100,20 +100,20 @@ const Navbar = () => {
         <NavLink to="/portfolio" onClick={closeMenu} className={({ isActive }) => isActive ? `${styles.activeLink}` : ''}>Portfolio</NavLink>
         <NavLink to="/internships" onClick={closeMenu} className={({ isActive }) => isActive ? `${styles.activeLink}` : ''}>Internships</NavLink>
 
-        {!user && (
+        {!loadingAuth && !user && (
           <NavLink to="/login" onClick={closeMenu} className={({ isActive }) => `${styles.loginLink} ${isActive ? styles.activeLink : ''}`.trim()}>
             Login
           </NavLink>
         )}
 
-        {user?.role?.toLowerCase() === 'admin' && (
+        {!loadingAuth && user?.role?.toLowerCase() === 'admin' && (
           <NavLink to="/admin" onClick={closeMenu} className={({ isActive }) => `${styles.adminLink} ${isActive ? styles.activeLink : ''}`.trim()}>
             Admin Panel
           </NavLink>
         )}
       </nav>
 
-      {user ? (
+      {user && !loadingAuth ? (
         <div className={styles.profileContainer} ref={profileRef}>
           <button
             type="button"

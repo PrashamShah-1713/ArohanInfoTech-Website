@@ -209,17 +209,6 @@
   outline-offset: 2px;
 }
 
-.captcha {
-  display: flex;
-  min-height: 65px;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 1px solid #e7ebf2;
-  border-radius: 10px;
-  background: #fbfcfe;
-}
-
 .primaryButton {
   display: flex;
   min-height: 50px;

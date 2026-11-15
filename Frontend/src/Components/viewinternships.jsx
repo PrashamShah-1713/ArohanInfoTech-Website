@@ -1,4 +1,3 @@
-import React from 'react'
 import styles from "../Styles/viewinternship.module.css";
 
 const viewinternships = () => {

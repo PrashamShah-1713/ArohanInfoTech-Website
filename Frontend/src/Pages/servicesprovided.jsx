@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 import SEOTags from "../Components/SEOTags.jsx";
@@ -6,6 +6,7 @@ import styles from "../Styles/service.module.css";
 
 const services = [
   {
+    id: "web-development",
     title: "Web Development",
     image: "/servicewebdevelopment.png",
     description:
@@ -14,6 +15,7 @@ const services = [
       "We build fast, secure web applications with responsive layouts, SEO-friendly structure, integrated analytics, and reliable deployment workflows.",
   },
   {
+    id: "website-maintenance",
     title: "Website Maintenance",
     image: "/websitemaintance.png",
     description:
@@ -22,6 +24,7 @@ const services = [
       "Our maintenance plans include updates, backups, uptime monitoring, performance tuning, and proactive issue resolution to keep your site running smoothly.",
   },
   {
+    id: "custom-software",
     title: "Custom Software Development",
     image: "/customwebdevelopment.png",
     description:
@@ -30,6 +33,7 @@ const services = [
       "From process automation to custom integrations, we deliver software that solves business challenges, improves workflows, and scales with your needs.",
   },
   {
+    id: "ui-ux-design",
     title: "UI / UX Design",
     image: "/services-uiux.png",
     description:
@@ -51,51 +55,48 @@ const ServicesProvided = () => {
 
   return (
     <>
-      <SEOTags
-        title="Arohan InfoTech Services | Web Development, UX Design & Maintenance"
-        description="Explore Arohan InfoTech's web development, UI/UX design, custom software, and website maintenance services for growing businesses."
-        keywords="web development services, UI/UX design, website maintenance, custom software solutions"
-        image="/Arohan Logo.png"
-      />
+      <SEOTags page="services" />
       <Navbar />
 
-      <section className={styles.servicesSection}>
-        <div className={styles.heading}>
-          <p>OUR SERVICES</p>
+      <main>
+        <section className={styles.servicesSection}>
+          <div className={styles.heading}>
+            <p>OUR SERVICES</p>
 
-          <h1>Dedicated Website Management & Design Services</h1>
+            <h1>Website development and software services for growing businesses</h1>
 
-          <span>
-            We help businesses establish a powerful online presence through
-            modern web technologies, custom software solutions and continuous
-            support.
-          </span>
-        </div>
+            <span>
+              We help businesses establish a powerful online presence through
+              modern web technologies, custom software solutions and ongoing
+              support.
+            </span>
+          </div>
 
-        <div className={styles.serviceGrid}>
-          {services.map((service) => {
-            const isExpanded = !!expandedItems[service.title];
+          <div className={styles.serviceGrid}>
+            {services.map((service) => {
+              const isExpanded = !!expandedItems[service.title];
 
-            return (
-              <div className={styles.card} key={service.title}>
-                <div className={styles.cardContent}>
-                  <img src={service.image} alt={service.title} />
+              return (
+                <article className={styles.card} id={service.id} key={service.title}>
+                  <div className={styles.cardContent}>
+                    <img src={service.image} alt={`${service.title} service`} loading="lazy" decoding="async" />
 
-                  <h3>{service.title}</h3>
+                    <h2>{service.title}</h2>
 
-                  <p>{service.description}</p>
+                    <p>{service.description}</p>
 
-                  {isExpanded && <p className={styles.details}>{service.details}</p>}
-                </div>
+                    {isExpanded && <p className={styles.details}>{service.details}</p>}
+                  </div>
 
-                <button onClick={() => toggleExpanded(service.title)}>
-                  {isExpanded ? "Show Less" : "Learn More →"}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+                  <button type="button" onClick={() => toggleExpanded(service.title)} aria-expanded={isExpanded}>
+                    {isExpanded ? "Show Less" : "Learn More →"}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </main>
 
       <Footer />
     </>

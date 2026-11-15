@@ -1,10 +1,10 @@
-import React, { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import styles from "../Styles/login.module.css";
 import SEOTags from "../Components/SEOTags.jsx";
 import Notification from "../Components/Notification.jsx";
-import { AuthContext } from "../contexts/AuthContext.jsx";
+import { AuthContext } from "../contexts/AuthContextValue.js";
 
 const Login = () => {
   const { user, setUser } = useContext(AuthContext);
@@ -53,12 +53,7 @@ const Login = () => {
 
   return (
     <div className={styles.loginPage}>
-      <SEOTags
-        title="Login | Arohan InfoTech"
-        description="Secure login for Arohan InfoTech users to access internships, projects, and the admin dashboard."
-        keywords="Arohan InfoTech login, user login, admin login"
-        noindex
-      />
+      <SEOTags page="login" />
       <div className={styles.loginOverlay}>
         <div className={styles.loginCard}>
           <Notification

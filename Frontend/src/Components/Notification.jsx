@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import styles from '../Styles/notification.module.css'
 
 const Notification = ({ message, type = 'info', onClose }) => {

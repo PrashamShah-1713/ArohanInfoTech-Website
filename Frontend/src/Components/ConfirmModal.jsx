@@ -1,4 +1,3 @@
-import React from 'react';
 import styles from '../Styles/popup.module.css';
 
 const ConfirmModal = ({ open, title, message, onCancel, onConfirm, confirmLabel = 'Confirm', cancelLabel = 'Cancel' }) => {

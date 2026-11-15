@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { getCanonicalUrl, getStructuredData, seoPages, SITE_URL } from '../seo.js'
 
 const updateMetaTag = (selector, attributes) => {
   let tag = document.head.querySelector(selector)
@@ -13,7 +15,7 @@ const updateMetaTag = (selector, attributes) => {
     document.head.appendChild(tag)
   }
 
-  if (attributes.content) {
+  if (attributes.content !== undefined) {
     tag.setAttribute('content', attributes.content)
   }
 
@@ -21,7 +23,7 @@ const updateMetaTag = (selector, attributes) => {
 }
 
 const updateLinkTag = (rel, href) => {
-  let link = document.head.querySelector(`link[rel=\"${rel}\"]`)
+  let link = document.head.querySelector(`link[rel="${rel}"]`)
 
   if (!link) {
     link = document.createElement('link')
@@ -33,57 +35,41 @@ const updateLinkTag = (rel, href) => {
   return link
 }
 
-const getPageUrl = (url) => {
-  if (url) return url
-  if (typeof window === 'undefined') return undefined
-  return window.location.href
-}
+const SEOTags = ({ page }) => {
+  const location = useLocation()
+  const metadata = seoPages[page]
 
-const SEOTags = ({
-  title,
-  description,
-  keywords,
-  image,
-  url,
-  noindex = false,
-}) => {
   useEffect(() => {
-    if (title) {
-      document.title = title
-    }
+    if (!metadata) throw new Error(`Unknown SEO page: ${page}`)
 
-    if (description) {
-      updateMetaTag('meta[name="description"]', { name: 'description', content: description })
-      updateMetaTag('meta[property="og:description"]', { property: 'og:description', content: description })
-      updateMetaTag('meta[name="twitter:description"]', { name: 'twitter:description', content: description })
-    }
+    const canonicalUrl = getCanonicalUrl(page)
+    const imageUrl = `${SITE_URL}/Arohan Logo.png`
 
-    if (keywords) {
-      updateMetaTag('meta[name="keywords"]', { name: 'keywords', content: keywords })
-    }
-
+    document.title = metadata.title
+    updateMetaTag('meta[name="description"]', { name: 'description', content: metadata.description })
     updateMetaTag('meta[name="robots"]', {
       name: 'robots',
-      content: noindex ? 'noindex, nofollow' : 'index, follow',
+      content: metadata.noindex ? 'noindex, nofollow' : 'index, follow',
     })
+    updateMetaTag('meta[property="og:title"]', { property: 'og:title', content: metadata.title })
+    updateMetaTag('meta[property="og:description"]', { property: 'og:description', content: metadata.description })
+    updateMetaTag('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl })
+    updateMetaTag('meta[property="og:image"]', { property: 'og:image', content: imageUrl })
+    updateMetaTag('meta[name="twitter:title"]', { name: 'twitter:title', content: metadata.title })
+    updateMetaTag('meta[name="twitter:description"]', { name: 'twitter:description', content: metadata.description })
+    updateMetaTag('meta[name="twitter:image"]', { name: 'twitter:image', content: imageUrl })
+    updateMetaTag('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' })
+    updateLinkTag('canonical', canonicalUrl)
 
-    if (title) {
-      updateMetaTag('meta[property="og:title"]', { property: 'og:title', content: title })
-      updateMetaTag('meta[name="twitter:title"]', { name: 'twitter:title', content: title })
+    let structuredData = document.getElementById('seo-structured-data')
+    if (!structuredData) {
+      structuredData = document.createElement('script')
+      structuredData.id = 'seo-structured-data'
+      structuredData.type = 'application/ld+json'
+      document.head.appendChild(structuredData)
     }
-
-    if (image) {
-      updateMetaTag('meta[property="og:image"]', { property: 'og:image', content: image })
-      updateMetaTag('meta[name="twitter:image"]', { name: 'twitter:image', content: image })
-      updateMetaTag('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' })
-    }
-
-    const pageUrl = getPageUrl(url)
-    if (pageUrl) {
-      updateLinkTag('canonical', pageUrl)
-      updateMetaTag('meta[property="og:url"]', { property: 'og:url', content: pageUrl })
-    }
-  }, [title, description, keywords, image, url, noindex])
+    structuredData.textContent = JSON.stringify(getStructuredData(page))
+  }, [page, metadata, location.pathname])
 
   return null
 }

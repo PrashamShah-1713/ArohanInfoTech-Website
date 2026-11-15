@@ -1,5 +1,5 @@
-import React, { useContext } from 'react';
-import { AuthContext } from '../contexts/AuthContext.jsx';
+import { useContext } from 'react';
+import { AuthContext } from '../contexts/AuthContextValue.js';
 import styles from '../Styles/showusername.module.css';
 
 const ShowUsername = () => {

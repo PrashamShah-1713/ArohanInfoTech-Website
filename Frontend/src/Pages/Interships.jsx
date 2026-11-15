@@ -1,11 +1,11 @@
-import React, { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../Components/Navbar';
 import Footer from '../Components/Footer';
 import SEOTags from '../Components/SEOTags.jsx';
 import Notification from '../Components/Notification.jsx';
-import { AuthContext } from '../contexts/AuthContext.jsx';
+import { AuthContext } from '../contexts/AuthContextValue.js';
 
 const Internships = () => {
   const context = useContext(AuthContext);
@@ -113,12 +113,7 @@ const Internships = () => {
 
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', color: '#0f172a' }}>
-      <SEOTags
-        title="Arohan InfoTech Internships | Learn by Building Real Products"
-        description="Arohan InfoTech internships provide hands-on software development experience for learners who want to build real products and grow technical skills."
-        keywords="internships, software internship, web development internship, coding internship, practical training"
-        image="/Arohan Logo.png"
-      />
+      <SEOTags page="internships" />
       <Navbar />
 
       <Notification
@@ -168,6 +163,8 @@ const Internships = () => {
                   <img
                     src={item.internshipimage}
                     alt={item.internshiptitle}
+                    loading="lazy"
+                    decoding="async"
                     style={{ width: '100%', height: '190px', objectFit: 'cover', borderRadius: '14px', marginBottom: '1rem' }}
                   />
                 )}

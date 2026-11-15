@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import SEOTags from '../Components/SEOTags.jsx';
@@ -97,12 +97,7 @@ const ForgotPassword = () => {
 
   return (
     <div className={styles.loginPage}>
-      <SEOTags
-        title="Forgot Password | Arohan InfoTech"
-        description="Secure password recovery page for Arohan InfoTech users. Reset your account password with OTP verification."
-        keywords="forgot password, reset password, Arohan InfoTech password recovery"
-        noindex
-      />
+      <SEOTags page="forgotPassword" />
       <div className={styles.loginCard}>
         <Notification
           message={notification.message}

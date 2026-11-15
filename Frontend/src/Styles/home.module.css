@@ -11,7 +11,7 @@
 
 .heroSection {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 2.5rem;
   align-items: center;
   padding: 4rem 2rem 3rem;

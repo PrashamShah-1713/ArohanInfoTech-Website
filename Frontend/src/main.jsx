@@ -1,11 +1,10 @@
-import { StrictMode } from 'react'
-import ReactDOM from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext.jsx'
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+const application = (
   <BrowserRouter
     future={{
       v7_startTransition: true,
@@ -17,3 +16,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </AuthProvider>
   </BrowserRouter>
 )
+
+const rootElement = document.getElementById('root')
+if (rootElement.hasChildNodes()) {
+  hydrateRoot(rootElement, application)
+} else {
+  createRoot(rootElement).render(application)
+}

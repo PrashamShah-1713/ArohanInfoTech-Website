@@ -1,15 +1,14 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, MailCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, MailCheck } from "lucide-react";
 import SEOTags from "../Components/SEOTags.jsx";
 import Notification from "../Components/Notification.jsx";
-import TurnstileWidget from "../Components/TurnstileWidget.jsx";
-import { AuthContext } from "../contexts/AuthContext.jsx";
+import SignupCaptcha from "../Components/SignupCaptcha.jsx";
+import { AuthContext } from "../contexts/AuthContextValue.js";
 import styles from "../Styles/CreateAccount.module.css";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
-const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
 const CreateAccount = () => {
   const { setUser } = useContext(AuthContext);
@@ -23,8 +22,8 @@ const CreateAccount = () => {
   });
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState("details");
-  const [captchaToken, setCaptchaToken] = useState("");
-  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [captchaProof, setCaptchaProof] = useState(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
   const [showResendCaptcha, setShowResendCaptcha] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [notification, setNotification] = useState({ message: "", type: "info" });
@@ -33,9 +32,9 @@ const CreateAccount = () => {
     setDetails((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
-  const resetCaptcha = () => {
-    setCaptchaToken("");
-    setCaptchaResetKey((current) => current + 1);
+  const refreshCaptcha = () => {
+    setCaptchaProof(null);
+    setCaptchaKey((key) => key + 1);
   };
 
   const requestOtp = async (event) => {
@@ -46,7 +45,7 @@ const CreateAccount = () => {
       return;
     }
 
-    if (!captchaToken) {
+    if (!captchaProof) {
       setNotification({ message: "Complete the security check to continue.", type: "error" });
       return;
     }
@@ -55,18 +54,19 @@ const CreateAccount = () => {
     try {
       const response = await axios.post(
         `${API_BASE_URL}/api/Users/signup/request-otp`,
-        { ...details, captchaToken },
+        { ...details, ...captchaProof },
         { withCredentials: true }
       );
       setStep("verify");
       setShowResendCaptcha(false);
+      setCaptchaProof(null);
       setNotification({ message: response.data.message || "Verification code sent.", type: "success" });
     } catch (error) {
+      refreshCaptcha();
       setNotification({
         message: error.response?.data?.message || "We couldn't send your verification code. Please try again.",
         type: "error",
       });
-      resetCaptcha();
     } finally {
       setSubmitting(false);
     }
@@ -94,7 +94,7 @@ const CreateAccount = () => {
   };
 
   const resendOtp = async () => {
-    if (!captchaToken) {
+    if (!captchaProof) {
       setNotification({ message: "Complete the security check to request another code.", type: "error" });
       return;
     }
@@ -103,18 +103,18 @@ const CreateAccount = () => {
     try {
       const response = await axios.post(
         `${API_BASE_URL}/api/Users/signup/request-otp`,
-        { ...details, captchaToken },
+        { ...details, ...captchaProof },
         { withCredentials: true }
       );
       setShowResendCaptcha(false);
-      resetCaptcha();
+      setCaptchaProof(null);
       setNotification({ message: response.data.message || "A new verification code was sent.", type: "success" });
     } catch (error) {
+      refreshCaptcha();
       setNotification({
         message: error.response?.data?.message || "We couldn't resend the code. Please try again.",
         type: "error",
       });
-      resetCaptcha();
     } finally {
       setSubmitting(false);
     }
@@ -124,22 +124,17 @@ const CreateAccount = () => {
     setStep("details");
     setShowResendCaptcha(false);
     setOtp("");
-    resetCaptcha();
+    refreshCaptcha();
   };
 
   return (
     <main className={styles.createAccountPage}>
-      <SEOTags
-        title="Create Account | Arohan InfoTech"
-        description="Create an Arohan InfoTech account with email verification."
-        keywords="Arohan InfoTech signup, create account, email verification"
-        noindex
-      />
+      <SEOTags page="createAccount" />
       <div className={styles.backgroundGlow} aria-hidden="true" />
 
       <section className={styles.createAccountContainer} aria-labelledby="signup-title">
         <img className={styles.brandLogo} src="/Arohan Insta Logo.png" alt="Arohan InfoTech" />
-        <div className={styles.eyebrow}><Sparkles size={14} /> AROHAN INFOTECH</div>
+        <div className={styles.eyebrow}>AROHAN INFOTECH</div>
         <h1 id="signup-title">{step === "details" ? "Create your account" : "Check your inbox"}</h1>
         <p className={styles.intro}>
           {step === "details"
@@ -169,88 +164,36 @@ const CreateAccount = () => {
           <form className={styles.form} onSubmit={requestOtp}>
             <div className={styles.field}>
               <label htmlFor="username">Full name</label>
-              <input
-                type="text"
-                name="username"
-                id="username"
-                autoComplete="name"
-                value={details.username}
-                onChange={updateDetail}
-                placeholder="Enter your full name"
-                minLength={2}
-                maxLength={80}
-                required
-              />
+              <input type="text" name="username" id="username" autoComplete="name" value={details.username}
+                onChange={updateDetail} placeholder="Enter your full name" minLength={2} maxLength={80} required />
             </div>
-
             <div className={styles.field}>
               <label htmlFor="useremail">Email address</label>
-              <input
-                type="email"
-                name="useremail"
-                id="useremail"
-                autoComplete="email"
-                value={details.useremail}
-                onChange={updateDetail}
-                placeholder="you@example.com"
-                required
-              />
+              <input type="email" name="useremail" id="useremail" autoComplete="email" value={details.useremail}
+                onChange={updateDetail} placeholder="you@example.com" required />
             </div>
-
             <div className={styles.field}>
               <label htmlFor="usermobile">Mobile number</label>
-              <input
-                type="tel"
-                name="usermobile"
-                id="usermobile"
-                autoComplete="tel"
-                value={details.usermobile}
-                onChange={updateDetail}
-                placeholder="Include country code if needed"
-                maxLength={16}
-                required
-              />
+              <input type="tel" name="usermobile" id="usermobile" autoComplete="tel" value={details.usermobile}
+                onChange={updateDetail} placeholder="Include country code if needed" maxLength={16} required />
             </div>
-
             <div className={styles.passwordRow}>
               <div className={styles.field}>
                 <label htmlFor="userpassword">Password</label>
-                <input
-                  type="password"
-                  name="userpassword"
-                  id="userpassword"
-                  autoComplete="new-password"
-                  value={details.userpassword}
-                  onChange={updateDetail}
-                  placeholder="At least 8 characters"
-                  minLength={8}
-                  required
-                />
+                <input type="password" name="userpassword" id="userpassword" autoComplete="new-password"
+                  value={details.userpassword} onChange={updateDetail} placeholder="At least 8 characters"
+                  minLength={8} required />
               </div>
               <div className={styles.field}>
                 <label htmlFor="userconfirmPassword">Confirm password</label>
-                <input
-                  type="password"
-                  name="userconfirmPassword"
-                  id="userconfirmPassword"
-                  autoComplete="new-password"
-                  value={details.userconfirmPassword}
-                  onChange={updateDetail}
-                  placeholder="Enter it again"
-                  minLength={8}
-                  required
-                />
+                <input type="password" name="userconfirmPassword" id="userconfirmPassword"
+                  autoComplete="new-password" value={details.userconfirmPassword} onChange={updateDetail}
+                  placeholder="Enter it again" minLength={8} required />
               </div>
             </div>
 
-            <TurnstileWidget
-              key={captchaResetKey}
-              siteKey={TURNSTILE_SITE_KEY}
-              onToken={setCaptchaToken}
-              className={styles.captcha}
-            />
-
-            <button className={styles.primaryButton} type="submit" disabled={submitting || !captchaToken}>
+            <SignupCaptcha key={captchaKey} onProof={setCaptchaProof} className={styles.captcha} />
+            <button className={styles.primaryButton} type="submit" disabled={submitting || !captchaProof}>
               {submitting ? "Sending code..." : "Continue with email verification"}
               {!submitting && <ArrowRight size={18} />}
             </button>
@@ -261,20 +204,9 @@ const CreateAccount = () => {
             <form className={styles.form} onSubmit={verifyOtp}>
               <div className={styles.field}>
                 <label htmlFor="signup-otp">6-digit verification code</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  name="otp"
-                  id="signup-otp"
-                  value={otp}
-                  onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                  placeholder="000000"
-                  pattern="\d{6}"
-                  maxLength={6}
-                  className={styles.otpInput}
-                  required
-                />
+                <input type="text" inputMode="numeric" autoComplete="one-time-code" name="otp" id="signup-otp"
+                  value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="000000" pattern="\d{6}" maxLength={6} className={styles.otpInput} required />
               </div>
               <p className={styles.expiryNote}><LockKeyhole size={14} /> Your code is valid for 10 minutes.</p>
               <button className={styles.primaryButton} type="submit" disabled={submitting || otp.length !== 6}>
@@ -286,30 +218,14 @@ const CreateAccount = () => {
             <div className={styles.resendSection}>
               <span>Didn't get the email?</span>
               {!showResendCaptcha ? (
-                <button
-                  className={styles.textButton}
-                  type="button"
-                  onClick={() => {
-                    resetCaptcha();
-                    setShowResendCaptcha(true);
-                  }}
-                >
+                <button className={styles.textButton} type="button" onClick={() => setShowResendCaptcha(true)}>
                   Send a new code
                 </button>
               ) : (
                 <div className={styles.resendChallenge}>
-                  <TurnstileWidget
-                    key={captchaResetKey}
-                    siteKey={TURNSTILE_SITE_KEY}
-                    onToken={setCaptchaToken}
-                    className={styles.captcha}
-                  />
-                  <button
-                    className={styles.secondaryButton}
-                    type="button"
-                    onClick={resendOtp}
-                    disabled={submitting || !captchaToken}
-                  >
+                  <SignupCaptcha key={captchaKey} onProof={setCaptchaProof} className={styles.captcha} />
+                  <button className={styles.secondaryButton} type="button" onClick={resendOtp}
+                    disabled={submitting || !captchaProof}>
                     {submitting ? "Sending..." : "Resend verification code"}
                   </button>
                 </div>

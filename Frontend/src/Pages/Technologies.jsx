@@ -1,4 +1,3 @@
-import React from "react";
 import Navbar from "../Components/Navbar";
 import Footer from "../Components/Footer";
 import SEOTags from "../Components/SEOTags.jsx";
@@ -18,12 +17,7 @@ const technologies = [
 const Technologies = () => {
   return (
     <>
-      <SEOTags
-        title="Arohan InfoTech Technologies | React, Node, Django, .NET & More"
-        description="Arohan InfoTech works with React, Node.js, Django, .NET, MongoDB, and modern cloud technologies to deliver scalable digital solutions."
-        keywords="React, Node.js, Django, .NET, MongoDB, web technologies, software development"
-        image="/Arohan Logo.png"
-      />
+      <SEOTags page="technologies" />
       <Navbar />
 
       <section className={styles.technologiesContainer}>
@@ -38,7 +32,7 @@ const Technologies = () => {
         <div className={styles.techGrid}>
           {technologies.map((tech) => (
             <div className={styles.techCard} key={tech.name}>
-              <img src={tech.image} alt={tech.name} />
+              <img src={tech.image} alt={`${tech.name} technology`} loading="lazy" decoding="async" />
               <h3>{tech.name}</h3>
             </div>
           ))}

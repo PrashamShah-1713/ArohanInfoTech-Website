@@ -1,9 +1,8 @@
-import { createContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { AuthContext } from './AuthContextValue.js'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-
-export const AuthContext = createContext()
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
@@ -47,7 +46,7 @@ export const AuthProvider = ({ children }) => {
           setUser(null)
           localStorage.removeItem('authUser')
         }
-      } catch (error) {
+      } catch {
         setUser(null)
         localStorage.removeItem('authUser')
       } finally {
@@ -62,7 +61,7 @@ export const AuthProvider = ({ children }) => {
     }
   }, [])
 
-  const persistUser = (nextUser, token = null) => {
+  const persistUser = (nextUser) => {
     setUser(nextUser)
 
     if (typeof window !== 'undefined') {
@@ -72,7 +71,6 @@ export const AuthProvider = ({ children }) => {
       } else {
         localStorage.removeItem('authUser')
         localStorage.removeItem('authToken')
-        setAuthToken(null)
       }
     }
   }
@@ -80,7 +78,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await axios.post(`${API_BASE_URL}/api/Users/logout`, {}, { withCredentials: true })
-    } catch (error) {
+    } catch {
       // ignore logout failure, clear client state
     }
     persistUser(null)
@@ -90,7 +88,7 @@ export const AuthProvider = ({ children }) => {
   const deleteAccount = async () => {
     try {
       await axios.post(`${API_BASE_URL}/api/Users/logout`, {}, { withCredentials: true })
-    } catch (error) {
+    } catch {
       // ignore; still clear local auth state
     }
     persistUser(null)

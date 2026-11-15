@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import styles from '../Styles/footer.module.css'
 
@@ -29,7 +28,7 @@ const Footer = () => {
         <div className={styles.footerTop}>
           <div className={styles.brandSection}>
             <div className={styles.logoBlock}>
-              <img src="/Arohan Logo.png" alt="Arohan Infotech" className={styles.logo} />
+              <img src="/Arohan Logo.png" alt="Arohan Infotech" className={styles.logo} loading="lazy" decoding="async" />
               <div>
                 <h3>Arohan Infotech</h3>
                 <p>We create powerful digital solutions that help businesses establish a strong online presence and achieve real growth.</p>
@@ -52,10 +51,10 @@ const Footer = () => {
           <div className={styles.servicesLinks}>
             <h4>Services</h4>
             <ul>
-              <li><a href="#services">Business Website</a></li>
-              <li><a href="#services">E-Commerce</a></li>
-              <li><a href="#services">Custom Applications</a></li>
-              <li><a href="#services">Website Maintenance</a></li>
+              <li><Link to="/services#web-development">Web Development</Link></li>
+              <li><Link to="/services#custom-software">Custom Software</Link></li>
+              <li><Link to="/services#ui-ux-design">UI / UX Design</Link></li>
+              <li><Link to="/services#website-maintenance">Website Maintenance</Link></li>
             </ul>
           </div>
         </div>

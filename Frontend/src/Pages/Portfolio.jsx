@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Navbar from '../Components/Navbar';
 import Footer from '../Components/Footer';
@@ -37,12 +37,7 @@ const Portfolio = () => {
 
   return (
     <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #f8fbff 0%, #eef4ff 42%, #f8fafc 100%)', color: '#0f172a' }}>
-      <SEOTags
-        title="Arohan InfoTech Portfolio | Case Studies & Project Examples"
-        description="See Arohan InfoTech's portfolio of websites, apps, and digital transformation projects built for startups and growing companies."
-        keywords="portfolio, case studies, software projects, web design portfolio, digital solutions"
-        image="/Arohan Logo.png"
-      />
+      <SEOTags page="portfolio" />
       <Navbar />
 
       <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '4rem 1.5rem 5rem' }}>
@@ -83,6 +78,8 @@ const Portfolio = () => {
                       <img
                         src={project.projectimage}
                         alt={project.projectname}
+                        loading="lazy"
+                        decoding="async"
                         style={{ width: '100%', height: '240px', objectFit: 'cover', display: 'block' }}
                       />
                     ) : (

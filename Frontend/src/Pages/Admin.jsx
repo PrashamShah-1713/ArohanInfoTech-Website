@@ -1,11 +1,11 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import Navbar from '../Components/Navbar';
 import AdminStatCard from '../Components/AdminStatCard.jsx';
 import SEOTags from '../Components/SEOTags.jsx';
 import Notification from '../Components/Notification.jsx';
 import ConfirmModal from '../Components/ConfirmModal.jsx';
-import { AuthContext } from '../contexts/AuthContext.jsx';
+import { AuthContext } from '../contexts/AuthContextValue.js';
 import styles from '../Styles/admin.module.css';
 
 const API = `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api`;
@@ -90,10 +90,10 @@ const Admin = () => {
     console.log('Admin authToken:', authToken ? 'Present' : 'Missing');
   }, [authToken]);
 
-  const getHeaders = () => ({
+  const getHeaders = useCallback(() => ({
     withCredentials: true,
     headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
-  });
+  }), [authToken]);
 
   const actionConfig = useMemo(
     () => ({
@@ -105,11 +105,8 @@ const Admin = () => {
     []
   );
 
-  const fetchData = async (nextStatus = statusFilter) => {
+  const fetchData = useCallback(async (nextStatus = 'all') => {
     try {
-      setLoading(true);
-      setError('');
-
       const query = nextStatus && nextStatus !== 'all' ? `?status=${nextStatus}` : '';
       const headers = getHeaders();
 
@@ -134,11 +131,18 @@ const Admin = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getHeaders]);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    const request = setTimeout(() => fetchData('all'), 0);
+    return () => clearTimeout(request);
+  }, [fetchData]);
+
+  const refreshData = (nextStatus = statusFilter) => {
+    setLoading(true);
+    setError('');
+    return fetchData(nextStatus);
+  };
 
   const resetForms = () => {
     setFormMode({ type: null, id: null });
@@ -191,7 +195,7 @@ const Admin = () => {
 
       if (response.data.success) {
         resetForms();
-        await fetchData();
+        await refreshData();
         setNotification({ message: response.data.message || 'Saved successfully', type: 'success' });
       }
     } catch (err) {
@@ -228,7 +232,7 @@ const Admin = () => {
 
       const response = await axios.delete(url, getHeaders());
       if (response.data.success) {
-        await fetchData();
+        await refreshData();
         setNotification({ message: response.data.message || 'Deleted successfully', type: 'success' });
       }
     } catch (err) {
@@ -570,6 +574,7 @@ const Admin = () => {
 
   return (
     <>
+      <SEOTags page="admin" />
       <Navbar />
 
       <Notification
@@ -635,10 +640,10 @@ const Admin = () => {
 
             <div className={styles.filterRow}>
               <span>View:</span>
-              <button type="button" className={statusFilter === 'all' ? styles.filterActive : ''} onClick={() => { setStatusFilter('all'); fetchData('all'); }}>All</button>
-              <button type="button" className={statusFilter === 'upcoming' ? styles.filterActive : ''} onClick={() => { setStatusFilter('upcoming'); fetchData('upcoming'); }}>Upcoming</button>
-              <button type="button" className={statusFilter === 'ongoing' ? styles.filterActive : ''} onClick={() => { setStatusFilter('ongoing'); fetchData('ongoing'); }}>Ongoing</button>
-              <button type="button" className={statusFilter === 'completed' ? styles.filterActive : ''} onClick={() => { setStatusFilter('completed'); fetchData('completed'); }}>Completed</button>
+              <button type="button" className={statusFilter === 'all' ? styles.filterActive : ''} onClick={() => { setStatusFilter('all'); refreshData('all'); }}>All</button>
+              <button type="button" className={statusFilter === 'upcoming' ? styles.filterActive : ''} onClick={() => { setStatusFilter('upcoming'); refreshData('upcoming'); }}>Upcoming</button>
+              <button type="button" className={statusFilter === 'ongoing' ? styles.filterActive : ''} onClick={() => { setStatusFilter('ongoing'); refreshData('ongoing'); }}>Ongoing</button>
+              <button type="button" className={statusFilter === 'completed' ? styles.filterActive : ''} onClick={() => { setStatusFilter('completed'); refreshData('completed'); }}>Completed</button>
             </div>
 
             {loading ? <div className={styles.emptyState}>Loading admin data...</div> : error ? <div className={styles.emptyState}>{error}</div> : renderForm()}

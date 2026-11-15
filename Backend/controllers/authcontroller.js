@@ -5,7 +5,7 @@ const Interns = require('../Models/Inters-students');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const { sendPasswordResetOtpEmail, sendSignupOtpEmail } = require('../utils/emailService');
-const { verifyTurnstileToken } = require('../utils/turnstile');
+const { createSignupCaptcha, verifySignupCaptcha } = require('../utils/signupCaptcha');
 const secretKey = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : 'development-only-secret');
 
 if (!secretKey) {
@@ -60,9 +60,27 @@ function constantTimeHashMatch(expectedHash, providedOtp) {
   return expected.length === provided.length && crypto.timingSafeEqual(expected, provided);
 }
 
+async function getSignupCaptcha(req, res) {
+  try {
+    const challenge = await createSignupCaptcha();
+    return res.json({ success: true, challenge });
+  } catch (error) {
+    console.error('Unable to create signup security challenge:', error);
+    return res.status(500).json({ success: false, message: 'Unable to load the security check. Please try again.' });
+  }
+}
+
 async function requestSignupOtp(req, res) {
   try {
-    const { username, useremail, usermobile, userpassword, userconfirmPassword, captchaToken } = req.body;
+    const {
+      username,
+      useremail,
+      usermobile,
+      userpassword,
+      userconfirmPassword,
+      captchaChallengeId,
+      captchaAnswer,
+    } = req.body;
 
     if (!username || !useremail || !usermobile || !userpassword || !userconfirmPassword) {
       return res.status(400).json({ success: false, message: 'All fields are required' });
@@ -92,7 +110,7 @@ async function requestSignupOtp(req, res) {
       return res.status(400).json({ success: false, message: 'Passwords do not match' });
     }
 
-    await verifyTurnstileToken(captchaToken, req.ip);
+    await verifySignupCaptcha(captchaChallengeId, captchaAnswer);
 
     const existingUser = await User.findOne({
       $or: [{ username: normalizedUsername }, { useremail: normalizedEmail }],
@@ -431,6 +449,7 @@ function logout(req, res) {
 module.exports = {
   requestSignupOtp,
   verifySignupOtp,
+  getSignupCaptcha,
   login,
   setuser,
   getuser,

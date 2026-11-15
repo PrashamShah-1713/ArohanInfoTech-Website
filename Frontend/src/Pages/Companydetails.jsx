@@ -1,5 +1,3 @@
-import React from 'react'
-import showusername from '../Components/showusername.jsx'
 import Navbar from '../Components/Navbar'
 import Footer from '../Components/Footer'
 import SEOTags from '../Components/SEOTags.jsx'
@@ -7,12 +5,7 @@ import SEOTags from '../Components/SEOTags.jsx'
 const Companydetails = () => {
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', color: '#0f172a' }}>
-      <SEOTags
-        title="About Arohan InfoTech | Software Development Company"
-        description="Arohan InfoTech delivers reliable software products and digital transformation services with a team-first approach for growth-focused businesses."
-        keywords="software development company, digital transformation, business applications, website development"
-        image="/Arohan Logo.png"
-      />
+      <SEOTags page="company" />
       <Navbar />
         
       <main style={{ maxWidth: '960px', margin: '0 auto', padding: '4rem 1.5rem 5rem' }}>
