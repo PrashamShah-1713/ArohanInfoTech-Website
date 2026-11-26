@@ -1,14 +1,12 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, MailCheck } from "lucide-react";
 import SEOTags from "../Components/SEOTags.jsx";
 import Notification from "../Components/Notification.jsx";
 import SignupCaptcha from "../Components/SignupCaptcha.jsx";
 import { AuthContext } from "../contexts/AuthContextValue.js";
+import { api } from "../api.js";
 import styles from "../Styles/CreateAccount.module.css";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const CreateAccount = () => {
   const { setUser } = useContext(AuthContext);
@@ -52,11 +50,7 @@ const CreateAccount = () => {
 
     setSubmitting(true);
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/api/Users/signup/request-otp`,
-        { ...details, ...captchaProof },
-        { withCredentials: true }
-      );
+      const response = await api.post('/api/Users/signup/request-otp', { ...details, ...captchaProof });
       setStep("verify");
       setShowResendCaptcha(false);
       setCaptchaProof(null);
@@ -76,12 +70,8 @@ const CreateAccount = () => {
     event.preventDefault();
     setSubmitting(true);
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/api/Users/signup/verify-otp`,
-        { useremail: details.useremail, otp },
-        { withCredentials: true }
-      );
-      setUser(response.data.user, response.data.token);
+      const response = await api.post('/api/Users/signup/verify-otp', { useremail: details.useremail, otp });
+      setUser(response.data.user);
       navigate("/", { replace: true });
     } catch (error) {
       setNotification({
@@ -101,11 +91,7 @@ const CreateAccount = () => {
 
     setSubmitting(true);
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/api/Users/signup/request-otp`,
-        { ...details, ...captchaProof },
-        { withCredentials: true }
-      );
+      const response = await api.post('/api/Users/signup/request-otp', { ...details, ...captchaProof });
       setShowResendCaptcha(false);
       setCaptchaProof(null);
       setNotification({ message: response.data.message || "A new verification code was sent.", type: "success" });

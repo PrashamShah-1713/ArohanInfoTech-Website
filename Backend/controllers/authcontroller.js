@@ -209,7 +209,6 @@ async function verifySignupOtp(req, res) {
     return res.status(201).json({
       success: true,
       message: 'Email verified and account created',
-      token,
       user: {
         _id: user._id,
         username: user.username,
@@ -268,20 +267,26 @@ async function getCurrentUser(req, res) {
     return res.status(401).json({ success: false, message: 'Not authenticated' });
   }
 
-  const user = await User.findById(req.user._id).select('-userpassword');
+  const user = await User.findById(req.user._id)
+    .select('username useremail usermobile userrole createdAt updatedAt')
+    .lean();
   if (!user) {
     return res.status(404).json({ success: false, message: 'User not found' });
   }
 
   const internships = await Interns.find({ userId: req.user._id })
     .select('appliedInternshipTitle appliedInternshipDuration appliedInternshipStartDate status createdAt')
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .lean();
 
-  const userData = user.toObject();
-  userData.role = user.userrole;
-  userData.internships = internships;
-
-  res.json({ success: true, user: userData });
+  return res.json({
+    success: true,
+    user: {
+      ...user,
+      role: user.userrole,
+      internships,
+    },
+  });
 }
 
 async function sendOtp(req, res) {
@@ -312,12 +317,12 @@ async function sendOtp(req, res) {
       });
       return res.json({ success: true, message: 'OTP sent to your registered email address' });
     } catch (emailError) {
-      console.error('[OTP] Email sending failed:', emailError.message);
+      console.error('[OTP] Email sending failed');
       // Clear the OTP if email failed
       user.resetOtp = null;
       user.resetOtpExpiresAt = null;
       await user.save();
-      return res.status(500).json({ success: false, message: emailError.message || 'Failed to send OTP. Please try again.' });
+      return res.status(503).json({ success: false, message: 'Unable to send OTP. Please try again later.' });
     }
   } catch (error) {
     console.error('[OTP] Error:', error.message);
@@ -400,8 +405,17 @@ async function updateCurrentUser(req, res) {
   try {
     const { username, useremail } = req.body;
 
-    if (!username || !useremail) {
+    if (typeof username !== 'string' || typeof useremail !== 'string') {
       return res.status(400).json({ success: false, message: 'Username and email are required' });
+    }
+
+    const normalizedUsername = username.trim();
+    const normalizedEmail = useremail.trim().toLowerCase();
+    if (normalizedUsername.length < 2 || normalizedUsername.length > 80) {
+      return res.status(400).json({ success: false, message: 'Name must be between 2 and 80 characters' });
+    }
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+      return res.status(400).json({ success: false, message: 'A valid email address is required' });
     }
 
     const currentUser = await User.findById(req.user._id);
@@ -409,26 +423,36 @@ async function updateCurrentUser(req, res) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    const existingUsername = await User.findOne({ username, _id: { $ne: currentUser._id } });
+    const existingUsername = await User.findOne({ username: normalizedUsername, _id: { $ne: currentUser._id } }).select('_id').lean();
     if (existingUsername) {
       return res.status(400).json({ success: false, message: 'Username already in use' });
     }
 
-    const existingEmail = await User.findOne({ useremail, _id: { $ne: currentUser._id } });
+    const existingEmail = await User.findOne({ useremail: normalizedEmail, _id: { $ne: currentUser._id } }).select('_id').lean();
     if (existingEmail) {
       return res.status(400).json({ success: false, message: 'Email already in use' });
     }
 
-    currentUser.username = username;
-    currentUser.useremail = useremail;
+    currentUser.username = normalizedUsername;
+    currentUser.useremail = normalizedEmail;
     await currentUser.save();
 
     const internships = await Interns.find({ userId: req.user._id })
       .select('appliedInternshipTitle appliedInternshipDuration appliedInternshipStartDate status createdAt')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
-    const userData = currentUser.toObject();
-    userData.internships = internships;
+    const userData = {
+      _id: currentUser._id,
+      username: currentUser.username,
+      useremail: currentUser.useremail,
+      usermobile: currentUser.usermobile,
+      role: currentUser.userrole,
+      userrole: currentUser.userrole,
+      createdAt: currentUser.createdAt,
+      updatedAt: currentUser.updatedAt,
+      internships,
+    };
 
     return res.json({ success: true, message: 'Profile updated successfully', user: userData });
   } catch (error) {

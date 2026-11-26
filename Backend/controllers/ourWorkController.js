@@ -6,7 +6,7 @@ async function getAllProjects(req, res) {
     if (req.query.page) query.page = req.query.page;
     if (req.query.isPublished !== undefined) query.isPublished = req.query.isPublished === 'true';
 
-    const projects = await OurProjects.find(query).sort({ createdAt: -1 });
+    const projects = await OurProjects.find(query).sort({ createdAt: -1 }).lean();
     res.json({ success: true, data: projects });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Unable to load projects' });

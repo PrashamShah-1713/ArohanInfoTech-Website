@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { RefreshCw, ShieldCheck } from "lucide-react";
 import styles from "../Styles/SignupCaptcha.module.css";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+import { api } from "../api.js";
 
 const SignupCaptcha = ({ onProof, className = "" }) => {
   const [challenge, setChallenge] = useState(null);
@@ -23,11 +21,7 @@ const SignupCaptcha = ({ onProof, className = "" }) => {
       onProof(null);
 
       try {
-        const response = await axios.post(
-          `${API_BASE_URL}/api/Users/signup/captcha`,
-          {},
-          { withCredentials: true }
-        );
+        const response = await api.post('/api/Users/signup/captcha', {});
         if (active) {
           setChallenge(response.data.challenge);
         }

@@ -231,7 +231,11 @@ const Navbar = () => {
                 type="button"
                 className={styles.profileActionButton}
                 onClick={async () => {
-                  await logout();
+                  const result = await logout();
+                  if (!result.success) {
+                    setNotification({ message: result.message, type: 'error' });
+                    return;
+                  }
                   setProfileOpen(false);
                   navigate('/home');
                 }}

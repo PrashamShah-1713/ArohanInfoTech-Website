@@ -1,4 +1,5 @@
 const { rateLimit } = require('express-rate-limit');
+const User = require('../Models/Users');
 
 const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -24,16 +25,26 @@ const otpLimiter = rateLimit({
   message: { success: false, message: 'Too many OTP requests. Please try again later.' },
 });
 
-function requireAdmin(req, res, next) {
+async function requireAdmin(req, res, next) {
   if (!req.user) {
     return res.status(401).json({ success: false, message: 'Not authenticated' });
   }
 
-  if (String(req.user.role || '').toLowerCase() !== 'admin') {
-    return res.status(403).json({ success: false, message: 'Admin access required' });
-  }
+  try {
+    const user = await User.findById(req.user._id).select('userrole').lean();
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Not authenticated' });
+    }
 
-  return next();
+    if (String(user.userrole || '').toLowerCase() !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Admin access required' });
+    }
+
+    req.user.role = user.userrole;
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 }
 
 module.exports = { apiLimiter, authLimiter, otpLimiter, requireAdmin };

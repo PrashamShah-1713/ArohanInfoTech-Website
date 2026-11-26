@@ -1,16 +1,17 @@
 import { useContext, useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import axios from "axios";
 import styles from "../Styles/login.module.css";
 import SEOTags from "../Components/SEOTags.jsx";
 import Notification from "../Components/Notification.jsx";
 import { AuthContext } from "../contexts/AuthContextValue.js";
+import { api } from "../api.js";
 
 const Login = () => {
   const { user, setUser } = useContext(AuthContext);
   const [username, setUsername] = useState("");
   const [userpassword, setUserpassword] = useState("");
   const [notification, setNotification] = useState({ message: "", type: "info" });
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/";
@@ -25,18 +26,15 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
 
+    setSubmitting(true);
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/Users/login`,
-        { username, userpassword },
-        { withCredentials: true }
-      );
+      const response = await api.post('/api/Users/login', { username, userpassword });
 
       if (response.data.success) {
         const userData = response.data.user;
-        const token = response.data.token;
-        setUser(userData, token);
+        setUser(userData);
         
         if (userData.role?.toLowerCase() === "admin") {
           navigate("/admin");
@@ -47,7 +45,9 @@ const Login = () => {
         setNotification({ message: response.data.message || "Login failed", type: "error" });
       }
     } catch (err) {
-      setNotification({ message: err.response?.data?.message || "Unable to login", type: "error" });
+      setNotification({ message: err.response?.data?.message || "Unable to connect right now. Your details are still here; please try again.", type: "error" });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -88,8 +88,8 @@ const Login = () => {
             onChange={(e) => setUserpassword(e.target.value)}
           />
 
-          <button className={styles.loginBtn} type="submit">
-            Login
+          <button className={styles.loginBtn} type="submit" disabled={submitting}>
+            {submitting ? 'Signing in...' : 'Login'}
           </button>
         </form>
 

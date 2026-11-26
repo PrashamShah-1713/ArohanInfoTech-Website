@@ -1,39 +1,42 @@
-import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { useCallback, useEffect, useState } from 'react';
 import Navbar from '../Components/Navbar';
 import Footer from '../Components/Footer';
 import SEOTags from '../Components/SEOTags.jsx';
+import ApiStatus from '../Components/ApiStatus.jsx';
+import { getPublicData } from '../api.js';
 
 const Portfolio = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [hasResolvedData, setHasResolvedData] = useState(false);
   const [error, setError] = useState('');
+  const [stale, setStale] = useState(false);
+
+  const fetchPortfolioData = useCallback(async () => {
+    try {
+      const result = await getPublicData('/api/public/projects', { params: { page: 'portfolio' } });
+      setError('');
+      setProjects(result.data);
+      setStale(result.stale);
+      setHasResolvedData(true);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to load portfolio right now.');
+      setStale(false);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const retryPortfolioData = () => {
+    setLoading(true);
+    setError('');
+    return fetchPortfolioData();
+  };
 
   useEffect(() => {
-    const fetchPortfolioData = async () => {
-      try {
-        setLoading(true);
-        setError('');
-
-        const projectsRes = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/public/projects`, {
-          params: { page: 'portfolio' },
-          withCredentials: true,
-        });
-
-        if (projectsRes.data.success) {
-          setProjects(projectsRes.data.data || []);
-        } else {
-          setError(projectsRes.data.message || 'Unable to load portfolio');
-        }
-      } catch (err) {
-        setError(err.response?.data?.message || 'Unable to load portfolio');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPortfolioData();
-  }, []);
+    const request = window.setTimeout(fetchPortfolioData, 0);
+    return () => window.clearTimeout(request);
+  }, [fetchPortfolioData]);
 
   return (
     <div style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #f8fbff 0%, #eef4ff 42%, #f8fafc 100%)', color: '#0f172a' }}>
@@ -49,11 +52,16 @@ const Portfolio = () => {
           Our portfolio highlights products shaped through collaboration, polished interfaces, and practical engineering.
         </p>
 
-        {loading ? (
-          <div style={{ marginTop: '2rem', color: '#475569', fontWeight: 600 }}>Loading portfolio...</div>
-        ) : error ? (
-          <div style={{ marginTop: '2rem', color: '#b91c1c', fontWeight: 600 }}>{error}</div>
-        ) : (
+        <ApiStatus
+          loading={loading && !hasResolvedData}
+          error={error}
+          stale={stale}
+          onRetry={retryPortfolioData}
+        />
+        {!loading && !error && projects.length === 0 && (
+          <p style={{ marginTop: '2rem', color: '#475569' }}>Portfolio examples will appear here as they are published.</p>
+        )}
+        {!error && (
           <>
             {projects.length > 0 && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem', marginTop: '2rem', alignItems: 'stretch' }}>
@@ -101,7 +109,7 @@ const Portfolio = () => {
                         lineHeight: 1.5,
                       }}>
                         {project.projectlink ? (
-                          <a href={project.projectlink} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'inherit' }}>
+                              <a href={project.projectlink} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'inherit' }}>
                             {project.projectname}
                           </a>
                         ) : project.projectname}

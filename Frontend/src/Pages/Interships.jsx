@@ -1,19 +1,22 @@
-import { useContext, useEffect, useState } from 'react';
-import axios from 'axios';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../Components/Navbar';
 import Footer from '../Components/Footer';
 import SEOTags from '../Components/SEOTags.jsx';
 import Notification from '../Components/Notification.jsx';
+import ApiStatus from '../Components/ApiStatus.jsx';
 import { AuthContext } from '../contexts/AuthContextValue.js';
+import { api, getPublicData } from '../api.js';
 
 const Internships = () => {
   const context = useContext(AuthContext);
-  const { user, authToken: contextToken } = context || {};
-  const authToken = contextToken || (typeof window !== 'undefined' ? localStorage.getItem('authToken') : null);
+  const { user } = context || {};
   const [internships, setInternships] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [hasResolvedData, setHasResolvedData] = useState(false);
   const [error, setError] = useState('');
+  const [stale, setStale] = useState(false);
+  const [submittingApplication, setSubmittingApplication] = useState(false);
   const [notification, setNotification] = useState({ message: '', type: 'info' });
   const [selectedInternship, setSelectedInternship] = useState(null);
   const [applicationForm, setApplicationForm] = useState({
@@ -26,30 +29,31 @@ const Internships = () => {
   const [applicationError, setApplicationError] = useState('');
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchInternships = async () => {
-      try {
-        setLoading(true);
-        setError('');
-
-        const response = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/public/internships`, {
-          withCredentials: true,
-        });
-
-        if (response.data.success) {
-          setInternships(response.data.data || []);
-        } else {
-          setError(response.data.message || 'Unable to load internships');
-        }
-      } catch (err) {
-        setError(err.response?.data?.message || 'Unable to load internships');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchInternships();
+  const fetchInternships = useCallback(async () => {
+    try {
+      const result = await getPublicData('/api/public/internships');
+      setError('');
+      setInternships(result.data);
+      setStale(result.stale);
+      setHasResolvedData(true);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to load internships right now.');
+      setStale(false);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  const retryInternships = () => {
+    setLoading(true);
+    setError('');
+    return fetchInternships();
+  };
+
+  useEffect(() => {
+    const request = window.setTimeout(fetchInternships, 0);
+    return () => window.clearTimeout(request);
+  }, [fetchInternships]);
 
   const openApplicationForm = (internship) => {
     if (!user) {
@@ -74,13 +78,14 @@ const Internships = () => {
   };
 
   const handleApplySubmit = async () => {
-    if (!selectedInternship) return;
+    if (!selectedInternship || submittingApplication) return;
 
     if (!applicationForm.interncourse || !applicationForm.interncollege || !applicationForm.collegeEnrollmentNumber) {
       setApplicationError('Please provide course, college name, and enrollment number.');
       return;
     }
 
+    setSubmittingApplication(true);
     try {
       const payload = {
         internname: applicationForm.internname,
@@ -88,17 +93,13 @@ const Internships = () => {
         interncourse: applicationForm.interncourse,
         interncollege: applicationForm.interncollege,
         collegeEnrollmentNumber: applicationForm.collegeEnrollmentNumber,
-        userId: user._id,
         appliedInternshipId: selectedInternship._id,
         appliedInternshipTitle: selectedInternship.internshiptitle,
         appliedInternshipDuration: selectedInternship.internshipduration,
         appliedInternshipStartDate: selectedInternship.interstartdate,
       };
 
-      const response = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/public/internships/enroll`, payload, {
-        withCredentials: true,
-        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
-      });
+      const response = await api.post('/api/public/internships/enroll', payload);
 
       if (response.data.success) {
         setNotification({ message: response.data.message || 'Enrollment successful', type: 'success' });
@@ -106,8 +107,10 @@ const Internships = () => {
       } else {
         setNotification({ message: response.data.message || 'Unable to apply', type: 'error' });
       }
-    } catch (err) {
-      setNotification({ message: err.response?.data?.message || 'Unable to apply right now', type: 'error' });
+    } catch (requestError) {
+      setNotification({ message: requestError.response?.data?.message || 'Unable to apply right now. Your details are still here; please try again.', type: 'error' });
+    } finally {
+      setSubmittingApplication(false);
     }
   };
 
@@ -131,15 +134,18 @@ const Internships = () => {
           We welcome learners who are curious, energetic, and excited to grow through hands-on experience in modern web and software development.
         </p>
 
-        {loading ? (
-          <div style={{ marginTop: '2rem', color: '#475569', fontWeight: 600 }}>Loading internships...</div>
-        ) : error ? (
-          <div style={{ marginTop: '2rem', color: '#b91c1c', fontWeight: 600 }}>{error}</div>
-        ) : internships.length === 0 ? (
+        <ApiStatus
+          loading={loading && !hasResolvedData}
+          error={error}
+          stale={stale}
+          onRetry={retryInternships}
+        />
+        {!loading && !error && internships.length === 0 && (
           <div style={{ marginTop: '2rem', padding: '2rem', borderRadius: '16px', background: '#fff', boxShadow: '0 10px 25px rgba(15,23,42,0.06)' }}>
             No internship openings available right now.
           </div>
-        ) : (
+        )}
+        {!error && internships.length > 0 && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', marginTop: '2rem', alignItems: 'stretch' }}>
             {internships.map((item) => (
               <article
@@ -301,6 +307,7 @@ const Internships = () => {
               <button
                 type="button"
                 onClick={handleApplySubmit}
+                disabled={submittingApplication}
                 style={{
                   width: '100%',
                   border: 'none',
@@ -312,7 +319,7 @@ const Internships = () => {
                   cursor: 'pointer',
                 }}
               >
-                Submit Enrollment
+                {submittingApplication ? 'Submitting...' : 'Submit Enrollment'}
               </button>
             </div>
           </div>

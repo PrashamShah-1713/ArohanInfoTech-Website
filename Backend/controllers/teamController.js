@@ -2,10 +2,26 @@ const ArohanInfoTechTeam = require('../Models/Team');
 
 async function getAllTeamMembers(req, res) {
   try {
-    const team = await ArohanInfoTechTeam.find().sort({ memberjoiningdate: -1 });
+    const team = await ArohanInfoTechTeam.find().sort({ memberjoiningdate: -1 }).lean();
     res.json({ success: true, data: team });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Unable to load team members' });
+  }
+}
+
+async function getPublicTeamMembers(req, res) {
+  try {
+    const query = { isPublished: true };
+    if (req.query.page) query.page = req.query.page;
+
+    const team = await ArohanInfoTechTeam.find(query)
+      .select('membername memberdesgination memberjoiningdate page')
+      .sort({ memberjoiningdate: -1 })
+      .lean();
+    return res.json({ success: true, data: team });
+  } catch (err) {
+    console.error('Unable to load public team members:', err.message);
+    return res.status(500).json({ success: false, message: 'Unable to load team members' });
   }
 }
 
@@ -69,6 +85,7 @@ async function deleteTeamMember(req, res) {
 
 module.exports = {
   getAllTeamMembers,
+  getPublicTeamMembers,
   getTeamMemberById,
   createTeamMember,
   updateTeamMember,

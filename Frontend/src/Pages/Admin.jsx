@@ -1,14 +1,13 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Navbar from '../Components/Navbar';
 import AdminStatCard from '../Components/AdminStatCard.jsx';
 import SEOTags from '../Components/SEOTags.jsx';
 import Notification from '../Components/Notification.jsx';
 import ConfirmModal from '../Components/ConfirmModal.jsx';
-import { AuthContext } from '../contexts/AuthContextValue.js';
+import { api } from '../api.js';
 import styles from '../Styles/admin.module.css';
 
-const API = `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api`;
+const API = '/api';
 
 const initialInternship = {
   internshiptitle: '',
@@ -58,7 +57,6 @@ const initialIntern = {
 };
 
 const Admin = () => {
-  const { authToken } = useContext(AuthContext);
   const [stats, setStats] = useState({
     internships: 0,
     interns: 0,
@@ -84,16 +82,8 @@ const Admin = () => {
   const [internForm, setInternForm] = useState(initialIntern);
   const [notification, setNotification] = useState({ message: '', type: 'info' });
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState({ open: false, type: null, id: null });
-
-  useEffect(() => {
-    console.log('Admin authToken:', authToken ? 'Present' : 'Missing');
-  }, [authToken]);
-
-  const getHeaders = useCallback(() => ({
-    withCredentials: true,
-    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
-  }), [authToken]);
 
   const actionConfig = useMemo(
     () => ({
@@ -108,14 +98,13 @@ const Admin = () => {
   const fetchData = useCallback(async (nextStatus = 'all') => {
     try {
       const query = nextStatus && nextStatus !== 'all' ? `?status=${nextStatus}` : '';
-      const headers = getHeaders();
 
       const [overviewRes, internshipsRes, projectsRes, teamRes, internsRes] = await Promise.all([
-        axios.get(`${API}/admin/overview`, headers),
-        axios.get(`${API}/admin/internships${query}`, headers),
-        axios.get(`${API}/admin/projects`, headers),
-        axios.get(`${API}/admin/team`, headers),
-        axios.get(`${API}/admin/interns${query}`, headers),
+        api.get(`${API}/admin/overview`),
+        api.get(`${API}/admin/internships${query}`),
+        api.get(`${API}/admin/projects`),
+        api.get(`${API}/admin/team`),
+        api.get(`${API}/admin/interns${query}`),
       ]);
 
       if (overviewRes.data.success) {
@@ -131,7 +120,7 @@ const Admin = () => {
     } finally {
       setLoading(false);
     }
-  }, [getHeaders]);
+  }, []);
 
   useEffect(() => {
     const request = setTimeout(() => fetchData('all'), 0);
@@ -153,6 +142,8 @@ const Admin = () => {
   };
 
   const handleCreateOrUpdate = async (type) => {
+    if (saving) return;
+    setSaving(true);
     try {
       let payload = null;
       let url = '';
@@ -186,20 +177,23 @@ const Admin = () => {
         if (formMode.type === 'intern' && formMode.id) url = `${url}/${formMode.id}`;
       }
 
-      const response = await axios({
+      const response = await api({
         method,
         url,
         data: payload,
-        ...getHeaders(),
       });
 
       if (response.data.success) {
         resetForms();
         await refreshData();
         setNotification({ message: response.data.message || 'Saved successfully', type: 'success' });
+      } else {
+        setNotification({ message: response.data.message || 'Unable to save this item. Please try again.', type: 'error' });
       }
     } catch (err) {
-      setNotification({ message: err.response?.data?.message || 'Operation failed', type: 'error' });
+      setNotification({ message: err.response?.data?.message || 'Unable to reach the server. Your form is unchanged; please try again.', type: 'error' });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -211,7 +205,7 @@ const Admin = () => {
     formData.append('image', file);
     try {
       setUploadingImage(true);
-      const response = await axios.post(`${API}/admin/projects/upload-image`, formData, getHeaders());
+      const response = await api.post(`${API}/admin/projects/upload-image`, formData);
       setProjectForm((current) => ({ ...current, projectimage: response.data.data.url }));
       setNotification({ message: 'Project image uploaded', type: 'success' });
     } catch (err) {
@@ -230,7 +224,7 @@ const Admin = () => {
       if (type === 'team') url = `${API}/admin/team/${id}`;
       if (type === 'intern') url = `${API}/admin/interns/${id}`;
 
-      const response = await axios.delete(url, getHeaders());
+      const response = await api.delete(url);
       if (response.data.success) {
         await refreshData();
         setNotification({ message: response.data.message || 'Deleted successfully', type: 'success' });
@@ -335,7 +329,7 @@ const Admin = () => {
           </div>
 
           <div className={styles.formActions}>
-            <button className={styles.successButton} onClick={() => handleCreateOrUpdate('internship')}>{formMode.type === 'internship' ? 'Update Internship' : 'Add Internship'}</button>
+            <button className={styles.successButton} onClick={() => handleCreateOrUpdate('internship')} disabled={saving}>{saving ? 'Saving...' : formMode.type === 'internship' ? 'Update Internship' : 'Add Internship'}</button>
             {formMode.type && <button className={styles.secondaryButton} onClick={resetForms}>Cancel</button>}
           </div>
         </div>
@@ -394,7 +388,7 @@ const Admin = () => {
             </div>
           </div>
           <div className={styles.formActions}>
-            <button className={styles.successButton} onClick={() => handleCreateOrUpdate('project')}>{formMode.type === 'project' ? 'Update Project' : 'Add Project'}</button>
+            <button className={styles.successButton} onClick={() => handleCreateOrUpdate('project')} disabled={saving}>{saving ? 'Saving...' : formMode.type === 'project' ? 'Update Project' : 'Add Project'}</button>
             {formMode.type && <button className={styles.secondaryButton} onClick={resetForms}>Cancel</button>}
           </div>
         </div>
@@ -418,7 +412,7 @@ const Admin = () => {
             </select>
           </div>
           <div className={styles.formActions}>
-            <button className={styles.successButton} onClick={() => handleCreateOrUpdate('team')}>{formMode.type === 'team' ? 'Update Member' : 'Add Member'}</button>
+            <button className={styles.successButton} onClick={() => handleCreateOrUpdate('team')} disabled={saving}>{saving ? 'Saving...' : formMode.type === 'team' ? 'Update Member' : 'Add Member'}</button>
             {formMode.type && <button className={styles.secondaryButton} onClick={resetForms}>Cancel</button>}
           </div>
         </div>
@@ -445,7 +439,7 @@ const Admin = () => {
           </select>
         </div>
         <div className={styles.formActions}>
-          <button className={styles.successButton} onClick={() => handleCreateOrUpdate('intern')}>{formMode.type === 'intern' ? 'Update Intern' : 'Add Intern'}</button>
+          <button className={styles.successButton} onClick={() => handleCreateOrUpdate('intern')} disabled={saving}>{saving ? 'Saving...' : formMode.type === 'intern' ? 'Update Intern' : 'Add Intern'}</button>
           {formMode.type && <button className={styles.secondaryButton} onClick={resetForms}>Cancel</button>}
         </div>
       </div>
@@ -646,7 +640,14 @@ const Admin = () => {
               <button type="button" className={statusFilter === 'completed' ? styles.filterActive : ''} onClick={() => { setStatusFilter('completed'); refreshData('completed'); }}>Completed</button>
             </div>
 
-            {loading ? <div className={styles.emptyState}>Loading admin data...</div> : error ? <div className={styles.emptyState}>{error}</div> : renderForm()}
+            {loading ? (
+              <div className={styles.emptyState} role="status">Loading admin data...</div>
+            ) : error ? (
+              <div className={styles.emptyState} role="alert">
+                {error}
+                <button type="button" onClick={() => refreshData()} className={styles.secondaryButton}>Try again</button>
+              </div>
+            ) : renderForm()}
             {renderList()}
           </div>
         </section>

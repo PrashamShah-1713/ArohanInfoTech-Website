@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import SEOTags from '../Components/SEOTags.jsx';
 import Notification from '../Components/Notification.jsx';
 import styles from '../Styles/login.module.css';
+import { api } from '../api.js';
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ const ForgotPassword = () => {
 
     try {
       setLoading(true);
-      const response = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/Users/send-otp`, { username }, { withCredentials: true });
+      const response = await api.post('/api/Users/send-otp', { username });
       setMessage(response.data.message || 'OTP sent successfully');
       if (response.data.success) {
         setStep(2);
@@ -49,7 +49,7 @@ const ForgotPassword = () => {
 
     try {
       setLoading(true);
-      const response = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/Users/verify-otp`, { username, otp }, { withCredentials: true });
+      const response = await api.post('/api/Users/verify-otp', { username, otp });
       setMessage(response.data.message || 'OTP verified successfully');
       if (response.data.success) {
         setResetToken(response.data.resetToken);
@@ -77,12 +77,12 @@ const ForgotPassword = () => {
 
     try {
       setLoading(true);
-      const response = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/Users/forgot-password`, {
+      const response = await api.post('/api/Users/forgot-password', {
         username,
         newPassword,
         confirmPassword,
         resetToken,
-      }, { withCredentials: true });
+      });
 
       setNotification({ message: response.data.message || 'Password updated successfully', type: 'success' });
       if (response.data.success) {
