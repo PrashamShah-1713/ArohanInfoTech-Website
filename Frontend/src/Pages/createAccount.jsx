@@ -151,7 +151,7 @@ const CreateAccount = () => {
         {step === "details" ? (
           <form className={styles.form} onSubmit={requestOtp}>
             <div className={styles.field}>
-              <label htmlFor="username">Full name</label>
+              <label htmlFor="username">Username</label>
               <input type="text" name="username" id="username" autoComplete="name" value={details.username}
                 onChange={updateDetail} placeholder="Enter your full name" minLength={2} maxLength={80} required />
             </div>
