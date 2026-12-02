@@ -10,8 +10,8 @@ async function getAllInternships(req, res) {
     const internships = await Internship.find(query).sort({ interstartdate: -1 }).lean();
     res.json({ success: true, data: internships });
   } catch (err) {
-    console.error('[internshipController] Unable to load internships:', err.message);
-    res.status(500).json({ success: false, message: 'Unable to load internships' });
+    console.error('[internshipController] Unable to load career opportunities:', err.message);
+    res.status(500).json({ success: false, message: 'Unable to load career opportunities' });
   }
 }
 
@@ -19,11 +19,11 @@ async function getInternshipById(req, res) {
   try {
     const internship = await Internship.findById(req.params.id);
     if (!internship) {
-      return res.status(404).json({ success: false, message: 'Internship not found' });
+      return res.status(404).json({ success: false, message: 'Career opportunity not found' });
     }
     res.json({ success: true, data: internship });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Unable to fetch internship' });
+    res.status(500).json({ success: false, message: 'Unable to fetch career opportunity' });
   }
 }
 
@@ -43,9 +43,9 @@ async function createInternship(req, res) {
       isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
     });
 
-    res.status(201).json({ success: true, data: internship, message: 'Internship created successfully' });
+    res.status(201).json({ success: true, data: internship, message: 'Career opportunity created successfully' });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Unable to create internship' });
+    res.status(500).json({ success: false, message: 'Unable to create career opportunity' });
   }
 }
 
@@ -57,12 +57,12 @@ async function updateInternship(req, res) {
     });
 
     if (!internship) {
-      return res.status(404).json({ success: false, message: 'Internship not found' });
+      return res.status(404).json({ success: false, message: 'Career opportunity not found' });
     }
 
-    res.json({ success: true, data: internship, message: 'Internship updated successfully' });
+    res.json({ success: true, data: internship, message: 'Career opportunity updated successfully' });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Unable to update internship' });
+    res.status(500).json({ success: false, message: 'Unable to update career opportunity' });
   }
 }
 
@@ -70,11 +70,11 @@ async function deleteInternship(req, res) {
   try {
     const internship = await Internship.findByIdAndDelete(req.params.id);
     if (!internship) {
-      return res.status(404).json({ success: false, message: 'Internship not found' });
+      return res.status(404).json({ success: false, message: 'Career opportunity not found' });
     }
-    res.json({ success: true, message: 'Internship deleted successfully' });
+    res.json({ success: true, message: 'Career opportunity deleted successfully' });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Unable to delete internship' });
+    res.status(500).json({ success: false, message: 'Unable to delete career opportunity' });
   }
 }
 

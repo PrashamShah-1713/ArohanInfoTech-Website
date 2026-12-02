@@ -32,10 +32,10 @@ export const seoPages = {
     breadcrumb: 'Portfolio',
   },
   internships: {
-    path: '/internships',
-    title: 'Software Development Internships | Arohan InfoTech',
-    description: 'Explore current Arohan InfoTech internship opportunities and practical learning experiences in web and software development.',
-    breadcrumb: 'Internships',
+    path: '/careers',
+    title: 'Career Opportunities | Arohan InfoTech',
+    description: 'Explore career opportunities at Arohan InfoTech and gain practical experience building web and software products.',
+    breadcrumb: 'Career',
   },
   login: {
     path: '/login',

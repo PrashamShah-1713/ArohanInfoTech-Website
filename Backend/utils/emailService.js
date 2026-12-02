@@ -97,12 +97,12 @@ async function sendInternshipEnrollmentEmail({ to, username, internshipTitle, in
     const mailResult = await getTransporter().sendMail({
       from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
       to,
-      subject: `Arohan InfoTech: Internship Enrollment Confirmed - ${internshipTitle}`,
+      subject: `Arohan InfoTech: Career Application Confirmed - ${internshipTitle}`,
       html: `
         <div style="font-family: Arial, sans-serif; color: #0f172a; line-height: 1.7;">
           <h2 style="color: #0f172a;">Hello ${escapeHtml(username || 'Applicant')},</h2>
-          <p>Your internship enrollment has been successfully recorded.</p>
-          <p><strong>Registered internship:</strong> ${escapeHtml(internshipTitle || 'Arohan Internship')}</p>
+          <p>Your career application has been successfully recorded.</p>
+          <p><strong>Career opportunity:</strong> ${escapeHtml(internshipTitle || 'Career opportunity')}</p>
           <p><strong>Duration:</strong> ${escapeHtml(internshipDuration || 'As per internship listing')}</p>
           <p><strong>Start date:</strong> ${escapeHtml(startDate ? new Date(startDate).toLocaleDateString() : 'To be announced')}</p>
           <p><strong>Your details:</strong></p>

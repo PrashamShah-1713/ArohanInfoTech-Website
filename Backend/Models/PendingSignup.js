@@ -15,10 +15,6 @@ const pendingSignupSchema = new mongoose.Schema(
       lowercase: true,
       unique: true,
     },
-    usermobile: {
-      type: Number,
-      required: true,
-    },
     userpassword: {
       type: String,
       required: true,

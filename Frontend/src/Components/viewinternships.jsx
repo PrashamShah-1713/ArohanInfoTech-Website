@@ -3,14 +3,14 @@ import styles from "../Styles/viewinternship.module.css";
 const viewinternships = () => {
   return (
     <div className={styles.container}>
-        <h1 className={styles.title}>Internships and Courses Details</h1>
+        <h1 className={styles.title}>Career and Courses Details</h1>
 
         <div className={styles.internshipCourses}>
           <table className={styles.table}>
             <thead>
               <tr className={styles.row}>
                 <th>Sr. No.</th>
-                <th>Internship/Course Name</th>
+                <th>Career/Course Name</th>
                 <th>Duration</th>
                 <th>Start Date</th>
                 <th>End Date</th>

@@ -37,7 +37,7 @@ const Internships = () => {
       setStale(result.stale);
       setHasResolvedData(true);
     } catch (requestError) {
-      setError(requestError.response?.data?.message || 'Unable to load internships right now.');
+      setError(requestError.response?.data?.message || 'Unable to load career opportunities right now.');
       setStale(false);
     } finally {
       setLoading(false);
@@ -127,7 +127,7 @@ const Internships = () => {
 
       <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '4rem 1.5rem 5rem' }}>
         <p style={{ textTransform: 'uppercase', letterSpacing: '0.2em', color: '#2563eb', fontWeight: 700 }}>
-          Internships
+          Career opportunities
         </p>
         <h1 style={{ fontSize: '2.2rem', margin: '0.5rem 0 1rem' }}>Learn by building real products</h1>
         <p style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#334155', maxWidth: '760px' }}>
@@ -142,7 +142,7 @@ const Internships = () => {
         />
         {!loading && !error && internships.length === 0 && (
           <div style={{ marginTop: '2rem', padding: '2rem', borderRadius: '16px', background: '#fff', boxShadow: '0 10px 25px rgba(15,23,42,0.06)' }}>
-            No internship openings available right now.
+            No career opportunities available right now.
           </div>
         )}
         {!error && internships.length > 0 && (
@@ -270,7 +270,7 @@ const Internships = () => {
             </button>
             <h2 style={{ margin: 0, fontSize: '1.85rem', color: '#0f172a' }}>Apply for {selectedInternship.internshiptitle}</h2>
             <p style={{ margin: '0.75rem 0 1.75rem', color: '#64748b', lineHeight: 1.75 }}>
-              Enter your college and enrollment details so the admin can review your application properly.
+              Enter your college and enrollment details so the admin can review your career application.
             </p>
             <div style={{ display: 'grid', gap: '1rem' }}>
               <div>

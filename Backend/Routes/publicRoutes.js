@@ -50,7 +50,7 @@ router.post('/internships/enroll', authMiddleware, async (req, res) => {
     }
 
     if (!mongoose.isValidObjectId(appliedInternshipId)) {
-      return res.status(400).json({ success: false, message: 'Choose a valid internship' });
+      return res.status(400).json({ success: false, message: 'Choose a valid career opportunity' });
     }
 
     const [user, internship] = await Promise.all([
@@ -64,7 +64,7 @@ router.post('/internships/enroll', authMiddleware, async (req, res) => {
       return res.status(401).json({ success: false, message: 'Authentication required to enroll' });
     }
     if (!internship) {
-      return res.status(404).json({ success: false, message: 'This internship is no longer available' });
+      return res.status(404).json({ success: false, message: 'This career opportunity is no longer available' });
     }
 
     const existingEnrollment = await Interns.exists({
@@ -72,7 +72,7 @@ router.post('/internships/enroll', authMiddleware, async (req, res) => {
       appliedInternshipId: internship._id,
     });
     if (existingEnrollment) {
-      return res.status(409).json({ success: false, message: 'You have already applied for this internship' });
+      return res.status(409).json({ success: false, message: 'You have already applied for this career opportunity' });
     }
 
     const entry = await Interns.create({

@@ -14,7 +14,6 @@ const CreateAccount = () => {
   const [details, setDetails] = useState({
     username: "",
     useremail: "",
-    usermobile: "",
     userpassword: "",
     userconfirmPassword: "",
   });
@@ -71,8 +70,11 @@ const CreateAccount = () => {
     setSubmitting(true);
     try {
       const response = await api.post('/api/Users/signup/verify-otp', { useremail: details.useremail, otp });
+      if (!response.data?.success || !response.data.user) {
+        throw new Error(response.data?.message || "We couldn't create your account.");
+      }
       setUser(response.data.user);
-      navigate("/", { replace: true });
+      navigate("/home", { replace: true });
     } catch (error) {
       setNotification({
         message: error.response?.data?.message || "We couldn't verify that code. Please try again.",
@@ -157,11 +159,6 @@ const CreateAccount = () => {
               <label htmlFor="useremail">Email address</label>
               <input type="email" name="useremail" id="useremail" autoComplete="email" value={details.useremail}
                 onChange={updateDetail} placeholder="you@example.com" required />
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="usermobile">Mobile number</label>
-              <input type="tel" name="usermobile" id="usermobile" autoComplete="tel" value={details.usermobile}
-                onChange={updateDetail} placeholder="Include country code if needed" maxLength={16} required />
             </div>
             <div className={styles.passwordRow}>
               <div className={styles.field}>

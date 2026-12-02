@@ -69,7 +69,7 @@ const Login = () => {
               <h2>Welcome to Arohan InfoTech</h2>
             </div>
           </div>
-          <p>Login to access internships, courses and your dashboard.</p>
+          <p>Login to access career opportunities, courses and your dashboard.</p>
 
           <form className={styles.loginDetails} onSubmit={handleSubmit}>
           <label>Username</label>

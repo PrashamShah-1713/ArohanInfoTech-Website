@@ -98,7 +98,7 @@ const Navbar = () => {
         <NavLink to="/services" onClick={closeMenu} className={({ isActive }) => isActive ? `${styles.activeLink}` : ''}>Services</NavLink>
         <NavLink to="/technologies" onClick={closeMenu} className={({ isActive }) => isActive ? `${styles.activeLink}` : ''}>Technologies</NavLink>
         <NavLink to="/portfolio" onClick={closeMenu} className={({ isActive }) => isActive ? `${styles.activeLink}` : ''}>Portfolio</NavLink>
-        <NavLink to="/internships" onClick={closeMenu} className={({ isActive }) => isActive ? `${styles.activeLink}` : ''}>Internships</NavLink>
+        <NavLink to="/careers" onClick={closeMenu} className={({ isActive }) => isActive ? `${styles.activeLink}` : ''}>Career</NavLink>
 
         {!loadingAuth && !user && (
           <NavLink to="/login" onClick={closeMenu} className={({ isActive }) => `${styles.loginLink} ${isActive ? styles.activeLink : ''}`.trim()}>
@@ -205,12 +205,12 @@ const Navbar = () => {
             </div>
 
             <div className={styles.profileMenuSection}>
-              <div className={styles.profileMenuLabel}>Internship details</div>
+              <div className={styles.profileMenuLabel}>Career applications</div>
               {user.internships && user.internships.length > 0 ? (
                 <ul className={styles.profileList}>
                   {user.internships.map((item, index) => (
                     <li key={`${item.appliedInternshipId || index}-${item.status}`} className={styles.profileListItem}>
-                      <div className={styles.profileListItemTitle}>{item.appliedInternshipTitle || 'Applied internship'}</div>
+                      <div className={styles.profileListItemTitle}>{item.appliedInternshipTitle || 'Career application'}</div>
                       <div className={styles.profileListItemMeta}>
                         <span>{item.appliedInternshipDuration || 'Duration unknown'}</span>
                         <span className={styles.profileBadge}>{item.status || 'active'}</span>
@@ -222,7 +222,7 @@ const Navbar = () => {
                   ))}
                 </ul>
               ) : (
-                <div className={styles.profileMenuNote}>No internship enrollment found yet.</div>
+                <div className={styles.profileMenuNote}>No career applications found yet.</div>
               )}
             </div>
 

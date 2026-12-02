@@ -75,20 +75,18 @@ async function requestSignupOtp(req, res) {
     const {
       username,
       useremail,
-      usermobile,
       userpassword,
       userconfirmPassword,
       captchaChallengeId,
       captchaAnswer,
     } = req.body;
 
-    if (!username || !useremail || !usermobile || !userpassword || !userconfirmPassword) {
+    if (!username || !useremail || !userpassword || !userconfirmPassword) {
       return res.status(400).json({ success: false, message: 'All fields are required' });
     }
 
     const normalizedUsername = String(username).trim();
     const normalizedEmail = String(useremail).trim().toLowerCase();
-    const mobile = String(usermobile).trim();
 
     if (normalizedUsername.length < 2 || normalizedUsername.length > 80) {
       return res.status(400).json({ success: false, message: 'Name must be between 2 and 80 characters' });
@@ -96,10 +94,6 @@ async function requestSignupOtp(req, res) {
 
     if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
       return res.status(400).json({ success: false, message: 'A valid email address is required' });
-    }
-
-    if (!/^\+?\d{7,15}$/.test(mobile)) {
-      return res.status(400).json({ success: false, message: 'Enter a valid mobile number' });
     }
 
     if (String(userpassword).length < 8) {
@@ -137,7 +131,6 @@ async function requestSignupOtp(req, res) {
     const pendingSignup = existingPendingSignup || new PendingSignup();
     pendingSignup.username = normalizedUsername;
     pendingSignup.useremail = normalizedEmail;
-    pendingSignup.usermobile = Number(mobile);
     pendingSignup.userpassword = await bcrypt.hash(userpassword, 10);
     pendingSignup.otpHash = hashOtp(otp);
     pendingSignup.otpAttempts = 0;
@@ -198,7 +191,6 @@ async function verifySignupOtp(req, res) {
     const user = await User.create({
       username: pendingSignup.username,
       useremail: pendingSignup.useremail,
-      usermobile: pendingSignup.usermobile,
       userpassword: pendingSignup.userpassword,
       userrole: 'user',
     });

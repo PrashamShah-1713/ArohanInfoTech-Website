@@ -87,7 +87,7 @@ const Admin = () => {
 
   const actionConfig = useMemo(
     () => ({
-      internships: { title: 'Internship Management', subtitle: 'Manage all internship opportunities.' },
+      internships: { title: 'Career Management', subtitle: 'Manage all career opportunities.' },
       students: { title: 'Student Management', subtitle: 'Manage students and interns.' },
       portfolio: { title: 'Portfolio Management', subtitle: 'Manage work and client projects.' },
       team: { title: 'Team Management', subtitle: 'Manage team members and profiles.' },
@@ -306,11 +306,11 @@ const Admin = () => {
       return (
         <div className={styles.formCard}>
           <div className={styles.formHeader}>
-            <h3>{formMode.type === 'internship' ? 'Edit Internship' : 'Add Internship'}</h3>
+            <h3>{formMode.type === 'internship' ? 'Edit Career' : 'Add Career'}</h3>
           </div>
 
           <div className={styles.formGrid}>
-            <input value={internshipForm.internshiptitle} onChange={(e) => setInternshipForm({ ...internshipForm, internshiptitle: e.target.value })} placeholder="Internship title" />
+            <input value={internshipForm.internshiptitle} onChange={(e) => setInternshipForm({ ...internshipForm, internshiptitle: e.target.value })} placeholder="Career title" />
             <input value={internshipForm.internshipduration} onChange={(e) => setInternshipForm({ ...internshipForm, internshipduration: e.target.value })} placeholder="Duration" />
             <input value={internshipForm.interstartdate} type="date" onChange={(e) => setInternshipForm({ ...internshipForm, interstartdate: e.target.value })} />
             <input value={internshipForm.internshipimage} onChange={(e) => setInternshipForm({ ...internshipForm, internshipimage: e.target.value })} placeholder="Image URL" />
@@ -321,15 +321,15 @@ const Admin = () => {
               <option value="completed">Completed</option>
             </select>
             <select value={internshipForm.page} onChange={(e) => setInternshipForm({ ...internshipForm, page: e.target.value })}>
-              <option value="internships">Internships</option>
+              <option value="internships">Career</option>
               <option value="home">Home</option>
               <option value="all">All</option>
             </select>
-            <textarea value={internshipForm.internshipdescription} onChange={(e) => setInternshipForm({ ...internshipForm, internshipdescription: e.target.value })} placeholder="Internship description" rows="4" className={styles.fullWidth} />
+            <textarea value={internshipForm.internshipdescription} onChange={(e) => setInternshipForm({ ...internshipForm, internshipdescription: e.target.value })} placeholder="Career description" rows="4" className={styles.fullWidth} />
           </div>
 
           <div className={styles.formActions}>
-            <button className={styles.successButton} onClick={() => handleCreateOrUpdate('internship')} disabled={saving}>{saving ? 'Saving...' : formMode.type === 'internship' ? 'Update Internship' : 'Add Internship'}</button>
+            <button className={styles.successButton} onClick={() => handleCreateOrUpdate('internship')} disabled={saving}>{saving ? 'Saving...' : formMode.type === 'internship' ? 'Update Career' : 'Add Career'}</button>
             {formMode.type && <button className={styles.secondaryButton} onClick={resetForms}>Cancel</button>}
           </div>
         </div>
@@ -433,7 +433,7 @@ const Admin = () => {
             <option value="completed">Completed</option>
           </select>
           <select value={internForm.page} onChange={(e) => setInternForm({ ...internForm, page: e.target.value })}>
-            <option value="internships">Internships</option>
+            <option value="internships">Career</option>
             <option value="home">Home</option>
             <option value="all">All</option>
           </select>
@@ -470,7 +470,7 @@ const Admin = () => {
                     <button className={styles.tableDelete} onClick={() => requestDelete('internship', item._id)}>Delete</button>
                   </td>
                 </tr>
-              )) : <tr><td colSpan="4" className={styles.emptyState}>No internships found.</td></tr>}
+              )) : <tr><td colSpan="4" className={styles.emptyState}>No career opportunities found.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -593,7 +593,7 @@ const Admin = () => {
         <header className={styles.topbar}>
           <div>
             <h1>Namaste, Admin 👋</h1>
-            <p>Manage internships, students, website content and settings from one place.</p>
+            <p>Manage career opportunities, students, website content and settings from one place.</p>
           </div>
 
           <div className={styles.topbarRight}>
@@ -609,7 +609,7 @@ const Admin = () => {
         </header>
 
         <section className={styles.summaryRow}>
-          <AdminStatCard label="Total Internships" value={stats.internships} trend={`↑ ${stats.internshipsThisMonth || 0} this month`} tone="blue" icon="💼" />
+          <AdminStatCard label="Total Careers" value={stats.internships} trend={`↑ ${stats.internshipsThisMonth || 0} this month`} tone="blue" icon="💼" />
           <AdminStatCard label="Students" value={stats.interns} trend={`↑ ${stats.internsThisMonth || 0} this month`} tone="green" icon="👥" />
           <AdminStatCard label="Team Members" value={stats.team} trend={`↑ ${stats.teamThisMonth || 0} this month`} tone="purple" icon="👨‍💼" />
           <AdminStatCard label="Projects" value={stats.projects} trend={`↑ ${stats.projectsThisMonth || 0} this month`} tone="orange" icon="📦" />
@@ -626,7 +626,7 @@ const Admin = () => {
             </div>
 
             <div className={styles.quickActions}>
-              <button type="button" className={activeSection === 'internships' ? styles.selectedTab : ''} onClick={() => setActiveSection('internships')}>Internships</button>
+              <button type="button" className={activeSection === 'internships' ? styles.selectedTab : ''} onClick={() => setActiveSection('internships')}>Career</button>
               <button type="button" className={activeSection === 'students' ? styles.selectedTab : ''} onClick={() => setActiveSection('students')}>Students</button>
               <button type="button" className={activeSection === 'portfolio' ? styles.selectedTab : ''} onClick={() => setActiveSection('portfolio')}>Portfolio</button>
               <button type="button" className={activeSection === 'team' ? styles.selectedTab : ''} onClick={() => setActiveSection('team')}>Team</button>
