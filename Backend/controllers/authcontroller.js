@@ -295,7 +295,7 @@ async function sendOtp(req, res) {
     }
 
     const otp = generateOtp();
-    user.resetOtp = otp;
+    user.resetOtp = hashOtp(otp);
     user.resetOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
     user.resetPasswordVerified = false;
     user.resetPasswordToken = null;
@@ -340,7 +340,7 @@ async function verifyOtp(req, res) {
       return res.status(400).json({ success: false, message: 'OTP has expired. Please request a new one.' });
     }
 
-    if (String(user.resetOtp) !== String(otp)) {
+    if (!constantTimeHashMatch(user.resetOtp, String(otp))) {
       return res.status(400).json({ success: false, message: 'Invalid OTP' });
     }
 
