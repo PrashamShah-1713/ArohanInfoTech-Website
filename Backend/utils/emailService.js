@@ -14,14 +14,16 @@ function getTransporter() {
   }
 
   transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT || 465),
+    secure: String(process.env.SMTP_SECURE || 'true').toLowerCase() === 'true',
     pool: true,
     maxConnections: 1,
     maxMessages: 100,
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,
     socketTimeout: 30_000,
-    auth: { user, pass },
+    auth: { user, pass: pass.replace(/\s/g, '') },
   });
 
   return transporter;
@@ -50,7 +52,7 @@ async function sendPasswordResetOtpEmail({ to, username, otp }) {
   }
 
   await getTransporter().sendMail({
-    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+    from: process.env.EMAIL_FROM || `"Arohan InfoTech" <${process.env.EMAIL_USER}>`,
     to,
     subject: 'Arohan InfoTech: Password Reset OTP',
     html: `
@@ -70,7 +72,7 @@ async function sendSignupOtpEmail({ to, username, otp }) {
   }
 
   await getTransporter().sendMail({
-    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+    from: process.env.EMAIL_FROM || `"Arohan InfoTech" <${process.env.EMAIL_USER}>`,
     to,
     subject: 'Arohan InfoTech: Verify your email address',
     html: `
@@ -95,7 +97,7 @@ async function sendInternshipEnrollmentEmail({ to, username, internshipTitle, in
 
   try {
     const mailResult = await getTransporter().sendMail({
-      from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+      from: process.env.EMAIL_FROM || `"Arohan InfoTech" <${process.env.EMAIL_USER}>`,
       to,
       subject: `Arohan InfoTech: Career Application Confirmed - ${internshipTitle}`,
       html: `
