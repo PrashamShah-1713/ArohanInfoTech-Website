@@ -196,8 +196,7 @@ async function verifySignupOtp(req, res) {
     });
     await PendingSignup.deleteOne({ _id: pendingSignup._id });
 
-    const token = setuser(user);
-    res.cookie('uid', token, cookieOptions);
+    res.cookie('uid', setuser(user), cookieOptions);
     return res.status(201).json({
       success: true,
       message: 'Email verified and account created',
@@ -309,8 +308,7 @@ async function sendOtp(req, res) {
       });
       return res.json({ success: true, message: 'OTP sent to your registered email address' });
     } catch (emailError) {
-      console.error('[OTP] Email sending failed');
-      // Clear the OTP if email failed
+      console.error('[OTP] Email sending failed:', emailError.message);
       user.resetOtp = null;
       user.resetOtpExpiresAt = null;
       await user.save();
@@ -353,6 +351,7 @@ async function verifyOtp(req, res) {
 
     return res.json({ success: true, message: 'OTP verified successfully', resetToken });
   } catch (error) {
+    console.error('[OTP] Verification failed:', error.message);
     return res.status(500).json({ success: false, message: 'Unable to verify OTP' });
   }
 }
@@ -389,6 +388,7 @@ async function forgotPassword(req, res) {
 
     return res.json({ success: true, message: 'Password updated successfully' });
   } catch (error) {
+    console.error('[PASSWORD RESET] Failed:', error.message);
     return res.status(500).json({ success: false, message: 'Unable to update password' });
   }
 }

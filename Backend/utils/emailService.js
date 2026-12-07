@@ -10,7 +10,7 @@ function getTransporter() {
   const user = process.env.EMAIL_USER;
   const pass = process.env.EMAIL_PASS;
   if (!user || !pass) {
-    throw new Error('Email service is not configured');
+    throw new Error('EMAIL_USER and EMAIL_PASS must be configured for SMTP email');
   }
 
   const port = Number(process.env.SMTP_PORT || 587);
@@ -45,20 +45,21 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function getEmailStatus() {
-  return {
-    initialized: transporter !== null,
-    configured: Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS),
-  };
-}
-
-async function sendPasswordResetOtpEmail({ to, username, otp }) {
+function sendMail({ to, subject, html }) {
   if (!to) {
     throw new Error('Recipient email address is required');
   }
 
-  await getTransporter().sendMail({
+  return getTransporter().sendMail({
     from: process.env.EMAIL_FROM || `"Arohan InfoTech" <${process.env.EMAIL_USER}>`,
+    to,
+    subject,
+    html,
+  });
+}
+
+async function sendPasswordResetOtpEmail({ to, username, otp }) {
+  await sendMail({
     to,
     subject: 'Arohan InfoTech: Password Reset OTP',
     html: `
@@ -73,12 +74,7 @@ async function sendPasswordResetOtpEmail({ to, username, otp }) {
 }
 
 async function sendSignupOtpEmail({ to, username, otp }) {
-  if (!to) {
-    throw new Error('Recipient email address is required');
-  }
-
-  await getTransporter().sendMail({
-    from: process.env.EMAIL_FROM || `"Arohan InfoTech" <${process.env.EMAIL_USER}>`,
+  await sendMail({
     to,
     subject: 'Arohan InfoTech: Verify your email address',
     html: `
@@ -93,17 +89,8 @@ async function sendSignupOtpEmail({ to, username, otp }) {
 }
 
 async function sendInternshipEnrollmentEmail({ to, username, internshipTitle, internshipDuration, startDate, userDetails }) {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    return { success: true, skipped: true, message: 'Email notification skipped - service not configured' };
-  }
-
-  if (!to) {
-    return { success: false, message: 'No recipient email provided' };
-  }
-
   try {
-    const mailResult = await getTransporter().sendMail({
-      from: process.env.EMAIL_FROM || `"Arohan InfoTech" <${process.env.EMAIL_USER}>`,
+    const result = await sendMail({
       to,
       subject: `Arohan InfoTech: Career Application Confirmed - ${internshipTitle}`,
       html: `
@@ -125,7 +112,7 @@ async function sendInternshipEnrollmentEmail({ to, username, internshipTitle, in
       `,
     });
 
-    return { success: true, messageId: mailResult.messageId };
+    return { success: true, messageId: result.messageId };
   } catch (error) {
     console.error('[EMAIL] Enrollment notification failed:', error.message);
     return { success: false, message: 'Email notification could not be sent' };
@@ -136,5 +123,4 @@ module.exports = {
   sendPasswordResetOtpEmail,
   sendSignupOtpEmail,
   sendInternshipEnrollmentEmail,
-  getEmailStatus,
 };
