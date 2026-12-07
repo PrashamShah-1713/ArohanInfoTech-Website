@@ -1,11 +1,11 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const cluster = require('cluster');
 const os = require('os');
 const http = require('http');
-const path = require('path');
 const { connectToDatabase } = require('./Connection');
 const authRoute = require('./Routes/authRoute');
 const publicRoutes = require('./Routes/publicRoutes');

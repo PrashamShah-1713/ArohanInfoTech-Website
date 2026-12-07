@@ -13,10 +13,16 @@ function getTransporter() {
     throw new Error('Email service is not configured');
   }
 
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secure = process.env.SMTP_SECURE
+    ? String(process.env.SMTP_SECURE).toLowerCase() === 'true'
+    : port === 465;
+
   transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: Number(process.env.SMTP_PORT || 465),
-    secure: String(process.env.SMTP_SECURE || 'true').toLowerCase() === 'true',
+    port,
+    secure,
+    requireTLS: !secure,
     pool: true,
     maxConnections: 1,
     maxMessages: 100,
