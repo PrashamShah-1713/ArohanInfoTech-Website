@@ -147,12 +147,6 @@
   background: #75a3f9;
 }
 
-.intro strong {
-  color: #263d63;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 .form {
   display: flex;
   flex-direction: column;

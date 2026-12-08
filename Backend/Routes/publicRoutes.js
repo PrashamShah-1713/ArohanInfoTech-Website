@@ -90,6 +90,7 @@ router.post('/internships/enroll', authMiddleware, async (req, res) => {
       page: 'internships',
     });
 
+    // Send enrollment email asynchronously without blocking response
     sendInternshipEnrollmentEmail({
       to: user.useremail,
       username: user.username,
@@ -106,6 +107,8 @@ router.post('/internships/enroll', authMiddleware, async (req, res) => {
       .then((emailResult) => {
         if (emailResult.success) {
           console.log('[ENROLL] Confirmation email sent successfully');
+        } else if (emailResult.skipped) {
+          console.log('[ENROLL] Email notification skipped:', emailResult.message);
         } else {
           console.warn('[ENROLL] Email sending returned failure:', emailResult.message);
         }

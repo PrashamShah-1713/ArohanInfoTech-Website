@@ -17,8 +17,8 @@ const ForgotPassword = () => {
   const [message, setMessage] = useState('');
   const [notification, setNotification] = useState({ message: '', type: 'info' });
 
-  const handleSendOtp = async (event) => {
-    event.preventDefault();
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
 
     if (!username) {
       setNotification({ message: 'Username is required', type: 'error' });
@@ -39,8 +39,8 @@ const ForgotPassword = () => {
     }
   };
 
-  const handleVerifyOtp = async (event) => {
-    event.preventDefault();
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
 
     if (!otp) {
       setNotification({ message: 'OTP is required', type: 'error' });
@@ -62,8 +62,8 @@ const ForgotPassword = () => {
     }
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
     if (!username || !newPassword || !confirmPassword || !resetToken) {
       setNotification({ message: 'All fields are required', type: 'error' });
@@ -118,7 +118,7 @@ const ForgotPassword = () => {
               type="text"
               placeholder="Enter your username"
               value={username}
-              onChange={(event) => setUsername(event.target.value)}
+              onChange={(e) => setUsername(e.target.value)}
             />
 
             <button className={styles.loginBtn} type="submit" disabled={loading}>
@@ -134,7 +134,7 @@ const ForgotPassword = () => {
               type="text"
               placeholder="Enter 6-digit OTP"
               value={otp}
-              onChange={(event) => setOtp(event.target.value)}
+              onChange={(e) => setOtp(e.target.value)}
             />
 
             <button className={styles.loginBtn} type="submit" disabled={loading}>
@@ -150,7 +150,7 @@ const ForgotPassword = () => {
               type="password"
               placeholder="Enter new password"
               value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
+              onChange={(e) => setNewPassword(e.target.value)}
             />
 
             <label>Confirm New Password</label>
@@ -158,7 +158,7 @@ const ForgotPassword = () => {
               type="password"
               placeholder="Confirm new password"
               value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
+              onChange={(e) => setConfirmPassword(e.target.value)}
             />
 
             <button className={styles.loginBtn} type="submit" disabled={loading}>
