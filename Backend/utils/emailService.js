@@ -56,6 +56,19 @@ async function verifyEmailTransport() {
   return getTransporter().verify();
 }
 
+async function sendEmailDiagnostic(to) {
+  if (!to) {
+    throw new Error('Test recipient email address is required');
+  }
+
+  return getTransporter().sendMail({
+    from: process.env.EMAIL_FROM || `"Arohan InfoTech" <${process.env.EMAIL_USER}>`,
+    to,
+    subject: 'Arohan InfoTech SMTP Test',
+    text: 'This is a test email from Arohan InfoTech.',
+  });
+}
+
 async function sendPasswordResetOtpEmail({ to, username, otp }) {
   if (!to) {
     throw new Error('Recipient email address is required');
@@ -142,4 +155,5 @@ module.exports = {
   sendInternshipEnrollmentEmail,
   getEmailStatus,
   verifyEmailTransport,
+  sendEmailDiagnostic,
 };
