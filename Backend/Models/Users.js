@@ -35,6 +35,11 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
 
+    resetOtpAttempts: {
+      type: Number,
+      default: 0,
+    },
+
     resetPasswordVerified: {
       type: Boolean,
       default: false,
@@ -42,6 +47,11 @@ const userSchema = new mongoose.Schema(
 
     resetPasswordToken: {
       type: String,
+      default: null,
+    },
+
+    resetPasswordTokenExpiresAt: {
+      type: Date,
       default: null,
     },
 

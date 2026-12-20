@@ -20,18 +20,32 @@ const ForgotPassword = () => {
   const handleSendOtp = async (e) => {
     e.preventDefault();
 
-    if (!username) {
-      setNotification({ message: 'Username is required', type: 'error' });
+    const normalizedUsername = username.trim();
+    if (!normalizedUsername) {
+      setNotification({ message: 'Username or email is required', type: 'error' });
       return;
     }
 
     try {
       setLoading(true);
-      const response = await api.post('/api/Users/send-otp', { username });
+      const response = await api.post('/api/Users/send-otp', { username: normalizedUsername });
       setMessage(response.data.message || 'OTP sent successfully');
       if (response.data.success) {
+        setUsername(normalizedUsername);
         setStep(2);
       }
+    } catch (error) {
+      setNotification({ message: error.response?.data?.message || 'Unable to send OTP', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    try {
+      setLoading(true);
+      const response = await api.post('/api/Users/send-otp', { username: username.trim() });
+      setMessage(response.data.message || 'OTP sent successfully');
     } catch (error) {
       setNotification({ message: error.response?.data?.message || 'Unable to send OTP', type: 'error' });
     } finally {
@@ -49,7 +63,7 @@ const ForgotPassword = () => {
 
     try {
       setLoading(true);
-      const response = await api.post('/api/Users/verify-otp', { username, otp });
+      const response = await api.post('/api/Users/verify-otp', { username: username.trim(), otp });
       setMessage(response.data.message || 'OTP verified successfully');
       if (response.data.success) {
         setResetToken(response.data.resetToken);
@@ -78,7 +92,7 @@ const ForgotPassword = () => {
     try {
       setLoading(true);
       const response = await api.post('/api/Users/forgot-password', {
-        username,
+        username: username.trim(),
         newPassword,
         confirmPassword,
         resetToken,
@@ -107,18 +121,21 @@ const ForgotPassword = () => {
 
         <h1>Reset Password</h1>
         <h2>Verify your account</h2>
-        <p>{step === 1 ? 'Enter your username to receive an OTP.' : step === 2 ? 'Enter the OTP sent to your email.' : 'Set your new password.'}</p>
+        <p>{step === 1 ? 'Enter your username or email to receive an OTP.' : step === 2 ? 'Enter the 6-digit OTP sent to your email.' : 'Set your new password.'}</p>
 
         {message && <p style={{ color: '#0f766e', marginBottom: '12px' }}>{message}</p>}
 
         {step === 1 && (
           <form className={styles.loginDetails} onSubmit={handleSendOtp}>
-            <label>Username</label>
+            <label htmlFor="reset-username">Username or email</label>
             <input
+              id="reset-username"
               type="text"
-              placeholder="Enter your username"
+              autoComplete="username"
+              placeholder="Enter your username or email"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              required
             />
 
             <button className={styles.loginBtn} type="submit" disabled={loading}>
@@ -129,36 +146,52 @@ const ForgotPassword = () => {
 
         {step === 2 && (
           <form className={styles.loginDetails} onSubmit={handleVerifyOtp}>
-            <label>OTP</label>
+            <label htmlFor="reset-otp">6-digit OTP</label>
             <input
+              id="reset-otp"
               type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
               placeholder="Enter 6-digit OTP"
               value={otp}
-              onChange={(e) => setOtp(e.target.value)}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              pattern="\d{6}"
+              maxLength={6}
+              required
             />
 
             <button className={styles.loginBtn} type="submit" disabled={loading}>
               {loading ? 'Verifying...' : 'Verify OTP'}
+            </button>
+            <button className={styles.linkButton} type="button" onClick={handleResendOtp} disabled={loading}>
+              {loading ? 'Sending...' : 'Send a new OTP'}
             </button>
           </form>
         )}
 
         {step === 3 && (
           <form className={styles.loginDetails} onSubmit={handleSubmit}>
-            <label>New Password</label>
+            <label htmlFor="reset-new-password">New Password</label>
             <input
+              id="reset-new-password"
               type="password"
               placeholder="Enter new password"
+              autoComplete="new-password"
+              minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              required
             />
 
-            <label>Confirm New Password</label>
+            <label htmlFor="reset-confirm-password">Confirm New Password</label>
             <input
+              id="reset-confirm-password"
               type="password"
               placeholder="Confirm new password"
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              required
             />
 
             <button className={styles.loginBtn} type="submit" disabled={loading}>

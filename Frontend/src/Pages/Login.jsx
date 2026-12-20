@@ -72,20 +72,26 @@ const Login = () => {
           <p>Login to access career opportunities, courses and your dashboard.</p>
 
           <form className={styles.loginDetails} onSubmit={handleSubmit}>
-          <label>Username</label>
+          <label htmlFor="login-username">Username or email</label>
           <input
+            id="login-username"
             type="text"
-            placeholder="Enter your username"
+            autoComplete="username"
+            placeholder="Enter your username or email"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
+            required
           />
 
-          <label>Password</label>
+          <label htmlFor="login-password">Password</label>
           <input
+            id="login-password"
             type="password"
+            autoComplete="current-password"
             placeholder="Enter your password"
             value={userpassword}
             onChange={(e) => setUserpassword(e.target.value)}
+            required
           />
 
           <button className={styles.loginBtn} type="submit" disabled={submitting}>

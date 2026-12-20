@@ -24,6 +24,16 @@ function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
+function findUserByIdentifier(identifier) {
+  const normalizedIdentifier = String(identifier || '').trim();
+  return User.findOne({
+    $or: [
+      { username: normalizedIdentifier },
+      { useremail: normalizedIdentifier.toLowerCase() },
+    ],
+  });
+}
+
 function setuser(user) {
   return jwt.sign(
     {
@@ -129,6 +139,14 @@ async function requestSignupOtp(req, res) {
 
     const otp = generateOtp();
     const pendingSignup = existingPendingSignup || new PendingSignup();
+    const previousPendingSignup = existingPendingSignup
+      ? {
+          userpassword: existingPendingSignup.userpassword,
+          otpHash: existingPendingSignup.otpHash,
+          otpAttempts: existingPendingSignup.otpAttempts,
+          expiresAt: existingPendingSignup.expiresAt,
+        }
+      : null;
     pendingSignup.username = normalizedUsername;
     pendingSignup.useremail = normalizedEmail;
     pendingSignup.userpassword = await bcrypt.hash(userpassword, 10);
@@ -140,7 +158,14 @@ async function requestSignupOtp(req, res) {
     try {
       await sendSignupOtpEmail({ to: normalizedEmail, username: normalizedUsername, otp });
     } catch (emailError) {
-      await PendingSignup.deleteOne({ _id: pendingSignup._id });
+      if (previousPendingSignup) {
+        await PendingSignup.updateOne(
+          { _id: pendingSignup._id, otpHash: hashOtp(otp) },
+          { $set: previousPendingSignup }
+        );
+      } else {
+        await PendingSignup.deleteOne({ _id: pendingSignup._id, otpHash: hashOtp(otp) });
+      }
       console.error('[SIGNUP OTP] Email sending failed:', emailError.message);
       return res.status(503).json({ success: false, message: 'Unable to send the verification email. Please try again later.' });
     }
@@ -174,27 +199,55 @@ async function verifySignupOtp(req, res) {
     }
 
     if (pendingSignup.otpAttempts >= 5) {
-      await PendingSignup.deleteOne({ _id: pendingSignup._id });
+      await PendingSignup.findOneAndDelete({
+        _id: pendingSignup._id,
+        otpHash: pendingSignup.otpHash,
+        otpAttempts: { $gte: 5 },
+      });
       return res.status(429).json({ success: false, message: 'Too many incorrect codes. Start registration again.' });
     }
 
     if (!constantTimeHashMatch(pendingSignup.otpHash, otp)) {
-      pendingSignup.otpAttempts += 1;
-      if (pendingSignup.otpAttempts >= 5) {
-        await PendingSignup.deleteOne({ _id: pendingSignup._id });
-        return res.status(429).json({ success: false, message: 'Too many incorrect codes. Start registration again.' });
+      const failedAttempt = await PendingSignup.findOneAndUpdate(
+        {
+          _id: pendingSignup._id,
+          otpHash: pendingSignup.otpHash,
+          expiresAt: { $gt: new Date() },
+          $or: [{ otpAttempts: { $lt: 4 } }, { otpAttempts: { $exists: false } }],
+        },
+        { $inc: { otpAttempts: 1 } },
+        { new: true }
+      );
+      if (!failedAttempt) {
+        const lockedSignup = await PendingSignup.findOneAndDelete({
+          _id: pendingSignup._id,
+          otpHash: pendingSignup.otpHash,
+          expiresAt: { $gt: new Date() },
+          otpAttempts: { $gte: 4 },
+        });
+        if (lockedSignup) {
+          return res.status(429).json({ success: false, message: 'Too many incorrect codes. Start registration again.' });
+        }
       }
-      await pendingSignup.save();
       return res.status(400).json({ success: false, message: 'That code is incorrect. Please try again.' });
     }
 
+    const consumedSignup = await PendingSignup.findOneAndDelete({
+      _id: pendingSignup._id,
+      otpHash: pendingSignup.otpHash,
+      expiresAt: { $gt: new Date() },
+      $or: [{ otpAttempts: { $lt: 5 } }, { otpAttempts: { $exists: false } }],
+    });
+    if (!consumedSignup) {
+      return res.status(400).json({ success: false, message: 'Registration code has expired or was already used. Request a new one.' });
+    }
+
     const user = await User.create({
-      username: pendingSignup.username,
-      useremail: pendingSignup.useremail,
-      userpassword: pendingSignup.userpassword,
+      username: consumedSignup.username,
+      useremail: consumedSignup.useremail,
+      userpassword: consumedSignup.userpassword,
       userrole: 'user',
     });
-    await PendingSignup.deleteOne({ _id: pendingSignup._id });
 
     const token = setuser(user);
     res.cookie('uid', token, cookieOptions);
@@ -220,11 +273,11 @@ async function login(req, res) {
   try {
     const { username, userpassword } = req.body;
 
-    if (!username || !userpassword) {
+    if (typeof username !== 'string' || !username.trim() || typeof userpassword !== 'string' || !userpassword) {
       return res.status(400).json({ success: false, message: 'Username and password are required' });
     }
 
-    const user = await User.findOne({ $or: [{ username }, { useremail: username }] });
+    const user = await findUserByIdentifier(username);
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid username or password' });
     }
@@ -285,21 +338,30 @@ async function sendOtp(req, res) {
   try {
     const { username } = req.body;
 
-    if (!username) {
+    if (typeof username !== 'string' || !username.trim()) {
       return res.status(400).json({ success: false, message: 'Username is required' });
     }
 
-    const user = await User.findOne({ $or: [{ username }, { useremail: username }] });
+    const user = await findUserByIdentifier(username);
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res.status(200).json({ success: true, message: 'If that account exists, a verification code will be sent.' });
     }
 
     const otp = generateOtp();
-    user.resetOtp = hashOtp(otp);
-    user.resetOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-    user.resetPasswordVerified = false;
-    user.resetPasswordToken = null;
-    await user.save();
+    const otpHash = hashOtp(otp);
+    await User.updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          resetOtp: otpHash,
+          resetOtpExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
+          resetOtpAttempts: 0,
+          resetPasswordVerified: false,
+          resetPasswordToken: null,
+          resetPasswordTokenExpiresAt: null,
+        },
+      }
+    );
 
     try {
       await sendPasswordResetOtpEmail({
@@ -307,13 +369,19 @@ async function sendOtp(req, res) {
         username: user.username,
         otp,
       });
-      return res.json({ success: true, message: 'OTP sent to your registered email address' });
+      return res.json({ success: true, message: 'If that account exists, a verification code will be sent.' });
     } catch (emailError) {
       console.error('[OTP] Email sending failed');
-      // Clear the OTP if email failed
-      user.resetOtp = null;
-      user.resetOtpExpiresAt = null;
-      await user.save();
+      await User.updateOne(
+        { _id: user._id, resetOtp: otpHash },
+        {
+          $set: {
+            resetOtp: null,
+            resetOtpExpiresAt: null,
+            resetOtpAttempts: 0,
+          },
+        }
+      );
       return res.status(503).json({ success: false, message: 'Unable to send OTP. Please try again later.' });
     }
   } catch (error) {
@@ -325,31 +393,82 @@ async function sendOtp(req, res) {
 async function verifyOtp(req, res) {
   try {
     const { username, otp } = req.body;
+    const normalizedOtp = String(otp || '').trim();
 
-    if (!username || !otp) {
+    if (typeof username !== 'string' || !username.trim() || !/^\d{6}$/.test(normalizedOtp)) {
       return res.status(400).json({ success: false, message: 'Username and OTP are required' });
     }
 
-    const user = await User.findOne({ $or: [{ username }, { useremail: username }] });
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+    const user = await findUserByIdentifier(username);
+    if (!user || !user.resetOtp || !user.resetOtpExpiresAt || user.resetOtpExpiresAt <= new Date()) {
+      return res.status(400).json({ success: false, message: 'OTP is invalid or expired. Request a new one.' });
     }
 
-    const currentTime = new Date();
-    if (!user.resetOtp || !user.resetOtpExpiresAt || user.resetOtpExpiresAt < currentTime) {
-      return res.status(400).json({ success: false, message: 'OTP has expired. Please request a new one.' });
+    if ((user.resetOtpAttempts || 0) >= 5) {
+      await User.updateOne(
+        { _id: user._id, resetOtp: user.resetOtp, resetOtpAttempts: { $gte: 5 } },
+        { $set: { resetOtp: null, resetOtpExpiresAt: null, resetOtpAttempts: 0 } }
+      );
+      return res.status(429).json({ success: false, message: 'Too many incorrect codes. Request a new OTP.' });
     }
 
-    if (!constantTimeHashMatch(user.resetOtp, String(otp))) {
+    if (!constantTimeHashMatch(user.resetOtp, normalizedOtp)) {
+      const activeOtp = {
+        _id: user._id,
+        resetOtp: user.resetOtp,
+        resetOtpExpiresAt: { $gt: new Date() },
+      };
+      const failedAttempt = await User.findOneAndUpdate(
+        {
+          ...activeOtp,
+          $or: [
+            { resetOtpAttempts: { $lt: 4 } },
+            { resetOtpAttempts: { $exists: false } },
+          ],
+        },
+        { $inc: { resetOtpAttempts: 1 } },
+        { new: true }
+      );
+      if (!failedAttempt) {
+        const lockedUser = await User.findOneAndUpdate(
+          { ...activeOtp, resetOtpAttempts: { $gte: 4 } },
+          { $set: { resetOtp: null, resetOtpExpiresAt: null, resetOtpAttempts: 0 } },
+          { new: true }
+        );
+        if (lockedUser) {
+          return res.status(429).json({ success: false, message: 'Too many incorrect codes. Request a new OTP.' });
+        }
+      }
       return res.status(400).json({ success: false, message: 'Invalid OTP' });
     }
 
     const resetToken = crypto.randomBytes(24).toString('hex');
-    user.resetOtp = null;
-    user.resetOtpExpiresAt = null;
-    user.resetPasswordVerified = true;
-    user.resetPasswordToken = hashToken(resetToken);
-    await user.save();
+    const tokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    const verifiedUser = await User.findOneAndUpdate(
+      {
+        _id: user._id,
+        resetOtp: user.resetOtp,
+        resetOtpExpiresAt: { $gt: new Date() },
+        $or: [
+          { resetOtpAttempts: { $lt: 5 } },
+          { resetOtpAttempts: { $exists: false } },
+        ],
+      },
+      {
+        $set: {
+          resetOtp: null,
+          resetOtpExpiresAt: null,
+          resetOtpAttempts: 0,
+          resetPasswordVerified: true,
+          resetPasswordToken: hashToken(resetToken),
+          resetPasswordTokenExpiresAt: tokenExpiresAt,
+        },
+      },
+      { new: true }
+    ).select('_id');
+    if (!verifiedUser) {
+      return res.status(400).json({ success: false, message: 'OTP is invalid, expired, or already used.' });
+    }
 
     return res.json({ success: true, message: 'OTP verified successfully', resetToken });
   } catch (error) {
@@ -373,19 +492,32 @@ async function forgotPassword(req, res) {
       return res.status(400).json({ success: false, message: 'Password must be at least 8 characters' });
     }
 
-    const user = await User.findOne({ $or: [{ username }, { useremail: username }] });
+    const user = await findUserByIdentifier(username);
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-
-    if (!user.resetPasswordVerified || user.resetPasswordToken !== hashToken(resetToken)) {
       return res.status(403).json({ success: false, message: 'Please verify OTP before resetting your password' });
     }
 
-    user.userpassword = await bcrypt.hash(newPassword, 10);
-    user.resetPasswordVerified = false;
-    user.resetPasswordToken = null;
-    await user.save();
+    const newPasswordHash = await bcrypt.hash(newPassword, 10);
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: user._id,
+        resetPasswordVerified: true,
+        resetPasswordToken: hashToken(resetToken),
+        resetPasswordTokenExpiresAt: { $gt: new Date() },
+      },
+      {
+        $set: {
+          userpassword: newPasswordHash,
+          resetPasswordVerified: false,
+          resetPasswordToken: null,
+          resetPasswordTokenExpiresAt: null,
+        },
+      },
+      { new: true }
+    ).select('_id');
+    if (!updatedUser) {
+      return res.status(403).json({ success: false, message: 'Please verify OTP before resetting your password' });
+    }
 
     return res.json({ success: true, message: 'Password updated successfully' });
   } catch (error) {
