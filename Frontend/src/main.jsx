@@ -2,6 +2,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom'
+import Auth0ProviderWithNavigate from './contexts/Auth0ProviderWithNavigate.jsx'
 import { AuthProvider } from './contexts/AuthContext.jsx'
 
 const application = (
@@ -11,9 +12,11 @@ const application = (
       v7_relativeSplatPath: true,
     }}
   >
-    <AuthProvider>
-      <App />
-    </AuthProvider>
+    <Auth0ProviderWithNavigate>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </Auth0ProviderWithNavigate>
   </BrowserRouter>
 )
 

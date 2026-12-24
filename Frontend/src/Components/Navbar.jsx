@@ -1,19 +1,12 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import styles from "../Styles/navbar.module.css";
-import Notification from "../Components/Notification.jsx";
-import ConfirmModal from "../Components/ConfirmModal.jsx";
 import { AuthContext } from "../contexts/AuthContextValue.js";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [editProfile, setEditProfile] = useState(false);
-  const [profileForm, setProfileForm] = useState({ username: '', useremail: '' });
-  const [notification, setNotification] = useState({ message: '', type: 'success' });
-  const [confirmDelete, setConfirmDelete] = useState({ open: false, type: null, id: null });
-  const { user, logout, deleteAccount, updateProfile, loadingAuth } = useContext(AuthContext);
-  const navigate = useNavigate();
+  const { user, logout, loadingAuth } = useContext(AuthContext);
 
   const toggleMenu = () => {
     setProfileOpen(false);
@@ -27,33 +20,7 @@ const Navbar = () => {
 
   const toggleProfile = () => {
     setMenuOpen(false);
-    setProfileOpen((prev) => {
-      const nextOpen = !prev;
-      if (nextOpen) {
-        setEditProfile(false);
-        setProfileForm({ username: user?.username || '', useremail: user?.useremail || '' });
-      }
-      return nextOpen;
-    });
-  };
-
-  const handleSaveProfile = async () => {
-    if (!profileForm.username || !profileForm.useremail) {
-      setNotification({ message: 'Both username and email are required.', type: 'error' });
-      return;
-    }
-
-    const response = await updateProfile({
-      username: profileForm.username.trim(),
-      useremail: profileForm.useremail.trim().toLowerCase(),
-    });
-
-    if (response.success) {
-      setNotification({ message: response.message || 'Profile updated successfully.', type: 'success' });
-      setEditProfile(false);
-    } else {
-      setNotification({ message: response.message, type: 'error' });
-    }
+    setProfileOpen((prev) => !prev);
   };
 
   const profileRef = useRef(null);
@@ -154,132 +121,21 @@ const Navbar = () => {
               </div>
             </div>
 
-            <div className={styles.profileMenuSection}>
-              <div className={styles.profileMenuLabel}>Edit profile</div>
-              {editProfile ? (
-                <div className={styles.profileForm}>
-                  <label className={styles.profileFormField}>
-                    <span>Name</span>
-                    <input
-                      type="text"
-                      value={profileForm.username}
-                      onChange={(e) => setProfileForm((prev) => ({ ...prev, username: e.target.value }))}
-                      placeholder="Enter your name"
-                    />
-                  </label>
-                  <label className={styles.profileFormField}>
-                    <span>Email</span>
-                    <input
-                      type="email"
-                      value={profileForm.useremail}
-                      onChange={(e) => setProfileForm((prev) => ({ ...prev, useremail: e.target.value }))}
-                      placeholder="Enter your email"
-                    />
-                  </label>
-                  <div className={styles.profileFormActions}>
-                    <button
-                      type="button"
-                      className={styles.profileActionButton}
-                      onClick={handleSaveProfile}
-                    >
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.profileActionButton} ${styles.deleteAction}`}
-                      onClick={() => setEditProfile(false)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className={`${styles.profileActionButton} ${styles.editAction}`}
-                  onClick={() => setEditProfile(true)}
-                >
-                  Edit profile
-                </button>
-              )}
-            </div>
-
-            <div className={styles.profileMenuSection}>
-              <div className={styles.profileMenuLabel}>Career applications</div>
-              {user.internships && user.internships.length > 0 ? (
-                <ul className={styles.profileList}>
-                  {user.internships.map((item, index) => (
-                    <li key={`${item.appliedInternshipId || index}-${item.status}`} className={styles.profileListItem}>
-                      <div className={styles.profileListItemTitle}>{item.appliedInternshipTitle || 'Career application'}</div>
-                      <div className={styles.profileListItemMeta}>
-                        <span>{item.appliedInternshipDuration || 'Duration unknown'}</span>
-                        <span className={styles.profileBadge}>{item.status || 'active'}</span>
-                      </div>
-                      {item.appliedInternshipStartDate && (
-                        <div className={styles.profileListItemDate}>Start: {new Date(item.appliedInternshipStartDate).toLocaleDateString()}</div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className={styles.profileMenuNote}>No career applications found yet.</div>
-              )}
-            </div>
-
             <div className={styles.profileActions}>
               <button
                 type="button"
                 className={styles.profileActionButton}
-                onClick={async () => {
-                  const result = await logout();
-                  if (!result.success) {
-                    setNotification({ message: result.message, type: 'error' });
-                    return;
-                  }
+                onClick={() => {
                   setProfileOpen(false);
-                  navigate('/home');
+                  logout();
                 }}
               >
                 Logout
-              </button>
-              <button
-                type="button"
-                className={`${styles.profileActionButton} ${styles.deleteAction}`}
-                onClick={() => {
-                  setProfileOpen(false);
-                  setConfirmDelete({ open: true, type: 'account', id: null });
-                }}
-              >
-                Delete account
               </button>
             </div>
           </div>
         </div>
       ) : null}
-
-      <Notification
-        message={notification.message}
-        type={notification.type}
-        onClose={() => setNotification({ message: '', type: 'success' })}
-      />
-
-      <ConfirmModal
-        open={confirmDelete.open}
-        title="Delete account"
-        message="Are you sure you want to delete your account? This cannot be undone."
-        onCancel={() => setConfirmDelete({ open: false, type: null, id: null })}
-        onConfirm={async () => {
-          setConfirmDelete({ open: false, type: null, id: null });
-          const result = await deleteAccount();
-          if (result.success) {
-            setNotification({ message: result.message, type: 'success' });
-            navigate('/home');
-          } else {
-            setNotification({ message: result.message, type: 'error' });
-          }
-        }}
-        confirmLabel="Delete"
-      />
 
       <button
         type="button"
