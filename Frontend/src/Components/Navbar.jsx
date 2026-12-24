@@ -1,12 +1,14 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import styles from "../Styles/navbar.module.css";
+import Notification from "../Components/Notification.jsx";
 import { AuthContext } from "../contexts/AuthContextValue.js";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const { user, logout, loadingAuth } = useContext(AuthContext);
+  const [notification, setNotification] = useState({ message: '', type: 'info' });
+  const { user, authMethod, logout, loadingAuth } = useContext(AuthContext);
 
   const toggleMenu = () => {
     setProfileOpen(false);
@@ -125,17 +127,29 @@ const Navbar = () => {
               <button
                 type="button"
                 className={styles.profileActionButton}
-                onClick={() => {
+                onClick={async () => {
                   setProfileOpen(false);
-                  logout();
+                  const result = await logout();
+                  if (result && !result.success) {
+                    setNotification({ message: result.message, type: 'error' });
+                  }
                 }}
               >
                 Logout
               </button>
+              {authMethod === 'auth0' && (
+                <p className={styles.profileMenuNote}>Signed in securely with Auth0.</p>
+              )}
             </div>
           </div>
         </div>
       ) : null}
+
+      <Notification
+        message={notification.message}
+        type={notification.type}
+        onClose={() => setNotification({ message: '', type: 'info' })}
+      />
 
       <button
         type="button"

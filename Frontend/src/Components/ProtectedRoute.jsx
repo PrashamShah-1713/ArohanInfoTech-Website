@@ -3,11 +3,20 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { AuthContext } from '../contexts/AuthContextValue.js'
 
 const ProtectedRoute = ({ children, requiredRole }) => {
-  const { user, loadingAuth } = useContext(AuthContext)
+  const { user, loadingAuth, authUnavailable, refreshAuth } = useContext(AuthContext)
   const location = useLocation()
 
   if (loadingAuth) {
     return <div role="status" style={{ padding: '2rem', textAlign: 'center' }}>Checking your session...</div>
+  }
+
+  if (authUnavailable && !user) {
+    return (
+      <div role="alert" style={{ maxWidth: '36rem', margin: '4rem auto', padding: '2rem', textAlign: 'center' }}>
+        <p>We couldn&apos;t verify your existing account because the server is temporarily unavailable.</p>
+        <button type="button" onClick={refreshAuth}>Try again</button>
+      </div>
+    )
   }
 
   if (!user) {
