@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { ArrowRight, LockKeyhole } from 'lucide-react'
 import styles from '../Styles/login.module.css'
 import SEOTags from '../Components/SEOTags.jsx'
 import Notification from '../Components/Notification.jsx'
@@ -71,24 +72,26 @@ const Login = () => {
           />
 
           <div className={styles.popupHeader}>
-            <div className={styles.popupBadge}>🔐</div>
+            <div className={styles.popupBadge} aria-hidden="true"><LockKeyhole size={22} strokeWidth={2.2} /></div>
             <div>
-              <h1>Namaste 🙏</h1>
-              <h2>Welcome to Arohan InfoTech</h2>
+              <span className={styles.eyebrow}>AROHAN INFOTECH</span>
+              <h1>Namaste <span aria-hidden="true">🙏</span></h1>
+              <h2>Welcome back</h2>
             </div>
           </div>
-          <p>Choose your sign-in method to continue.</p>
+          <p className={styles.intro}>Choose your sign-in method to continue.</p>
 
           <button
-            className={styles.loginBtn}
+            className={styles.authButton}
             type="button"
             onClick={startAuth0Login}
             disabled={loadingAuth || redirecting || submitting}
           >
-            {redirecting ? 'Redirecting to Auth0...' : 'Continue with Auth0'}
+            <span>{redirecting ? 'Redirecting to Auth0...' : 'Continue with Auth0'}</span>
+            {!redirecting && <ArrowRight size={18} aria-hidden="true" />}
           </button>
 
-          <div className={styles.divider}><span>OR USE YOUR EXISTING ACCOUNT</span></div>
+          <div className={styles.divider}><span>OR SIGN IN WITH PASSWORD</span></div>
 
           <form className={styles.loginDetails} onSubmit={handleSubmit}>
             <label htmlFor="login-username">Username or email</label>
