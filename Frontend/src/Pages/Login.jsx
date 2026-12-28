@@ -54,7 +54,7 @@ const Login = () => {
     } catch (redirectError) {
       setRedirecting(false)
       setNotification({
-        message: redirectError.message || 'Unable to start Auth0 sign-in. Please try again.',
+        message: redirectError.message || 'Unable to start Google sign-in. Please try again.',
         type: 'error',
       })
     }
@@ -66,7 +66,7 @@ const Login = () => {
       <div className={styles.loginOverlay}>
         <div className={styles.loginCard}>
           <Notification
-            message={notification.message || (error ? `Auth0: ${error.message}` : '')}
+            message={notification.message || (error ? `Google sign-in: ${error.message}` : '')}
             type={notification.message ? notification.type : error ? 'error' : 'info'}
             onClose={() => setNotification({ message: '', type: 'info' })}
           />
@@ -87,7 +87,7 @@ const Login = () => {
             onClick={startAuth0Login}
             disabled={loadingAuth || redirecting || submitting}
           >
-            <span>{redirecting ? 'Redirecting to Auth0...' : 'Continue with Auth0'}</span>
+            <span>{redirecting ? 'Redirecting to Google...' : 'Continue with Google'}</span>
             {!redirecting && <ArrowRight size={18} aria-hidden="true" />}
           </button>
 
