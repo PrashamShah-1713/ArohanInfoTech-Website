@@ -2,15 +2,22 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  box-sizing: border-box;
   min-height: 100vh;
-  place-items: center;
-  overflow: hidden;
+  min-height: 100svh;
+  align-items: start;
+  justify-items: center;
+  overflow-x: clip;
   padding: 48px 20px;
   background:
     radial-gradient(ellipse at 12% 15%, rgba(147, 197, 253, 0.32), transparent 34%),
     radial-gradient(ellipse at 88% 86%, rgba(191, 219, 254, 0.48), transparent 36%),
     linear-gradient(145deg, #f4f8ff, #edf4ff 52%, #f8fbff);
   font-family: "Poppins", sans-serif;
+}
+
+.createAccountPage * {
+  box-sizing: border-box;
 }
 
 .backgroundGlow {
@@ -26,8 +33,9 @@
 }
 
 .createAccountContainer {
-  width: min(100%, 560px);
-  padding: 42px 48px 30px;
+  width: min(100%, 520px);
+  margin-block: auto;
+  padding: 38px 40px 30px;
   border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 25px;
   background: rgba(255, 255, 255, 0.94);
@@ -211,6 +219,7 @@
 
 .primaryButton {
   display: flex;
+  width: 100%;
   min-height: 50px;
   align-items: center;
   justify-content: center;
@@ -223,7 +232,13 @@
   cursor: pointer;
   font-size: 13px;
   font-weight: 650;
+  padding: 0 17px;
   transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.googleButton {
+  min-height: 52px;
+  justify-content: space-between;
 }
 
 .primaryButton + .divider {

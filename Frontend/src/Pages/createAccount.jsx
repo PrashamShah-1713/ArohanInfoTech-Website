@@ -42,7 +42,7 @@ const CreateAccount = () => {
     } catch (signupError) {
       setRedirecting(false)
       setNotification({
-        message: signupError.message || 'Unable to start Auth0 signup. Please try again.',
+        message: signupError.message || 'Unable to start Google sign-in. Please try again.',
         type: 'error',
       })
     }
@@ -140,12 +140,12 @@ const CreateAccount = () => {
         <h1 id="signup-title">{step === 'details' ? 'Create your account' : 'Check your inbox'}</h1>
         <p className={styles.intro}>
           {step === 'details'
-            ? 'Choose Auth0 or continue with your existing Arohan account registration.'
+            ? 'Create your account with Google or sign up with your email address.'
             : <>We sent a 6-digit verification code to <strong>{details.useremail}</strong>.</>}
         </p>
 
         <Notification
-          message={notification.message || (auth0Error ? `Auth0: ${auth0Error.message}` : '')}
+          message={notification.message || (auth0Error ? `Google sign-in: ${auth0Error.message}` : '')}
           type={notification.message ? notification.type : auth0Error ? 'error' : 'info'}
           onClose={() => setNotification({ message: '', type: 'info' })}
         />
@@ -153,15 +153,15 @@ const CreateAccount = () => {
         {step === 'details' && (
           <>
             <button
-              className={styles.primaryButton}
+              className={`${styles.primaryButton} ${styles.googleButton}`}
               type="button"
               onClick={startAuth0Signup}
               disabled={loadingAuth || redirecting || submitting}
             >
-              {redirecting ? 'Redirecting to Auth0...' : 'Create account with Auth0'}
-              {!redirecting && <ArrowRight size={18} />}
+              {redirecting ? 'Connecting to Google...' : 'Create account with Google'}
+              {!redirecting && <ArrowRight size={18} aria-hidden="true" />}
             </button>
-            <div className={styles.divider}><span>OR USE EXISTING SIGNUP</span></div>
+            <div className={styles.divider}><span>OR SIGN UP WITH EMAIL</span></div>
             <div className={styles.progress} aria-label="Step 1 of 2">
               <div className={`${styles.progressStep} ${styles.progressActive}`}>
                 <span>1</span>
@@ -247,7 +247,7 @@ const CreateAccount = () => {
 
         <div className={styles.footerNote}>
           <LockKeyhole size={14} />
-          <span>Choose Auth0 or keep using the existing email-verified account system.</span>
+          <span>Choose Google sign-up or verify your email to create an account with a password.</span>
         </div>
         <p className={styles.loginPrompt}>
           Already have an account? <button type="button" onClick={() => navigate('/login')}>Log in</button>
